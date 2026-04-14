@@ -1,0 +1,149 @@
+package org.example.reporting;
+
+import org.example.core.domain.Category;
+import org.example.core.domain.Transaction;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ReportGeneratorTest {
+
+    private InMemoryTransactionRepository repo;
+    private ReportGenerator generator;
+
+    private static Instant jan(int day) {
+        return LocalDate.of(2026, 1, day).atStartOfDay(ZoneId.systemDefault()).toInstant();
+    }
+
+    private static Instant feb(int day) {
+        return LocalDate.of(2026, 2, day).atStartOfDay(ZoneId.systemDefault()).toInstant();
+    }
+
+    @BeforeEach
+    void setUp() {
+        repo = new InMemoryTransactionRepository();
+        generator = new ReportGenerator(repo);
+    }
+
+    @Test
+    void buildDataModel_sumsTotals() {
+        List<Transaction> txns = List.of(
+                TransactionFixtures.debit("100", "MerchantA", jan(5)),
+                TransactionFixtures.credit("200", jan(6))
+        );
+
+        ReportDataModel model = generator.buildDataModel(txns, jan(1), jan(31));
+
+        assertEquals(new BigDecimal("100"), model.totalDebit());
+        assertEquals(new BigDecimal("200"), model.totalCredit());
+        assertEquals(new BigDecimal("100"), model.netCashflow()); // 200 - 100
+        assertEquals(2, model.transactionCount());
+    }
+
+    @Test
+    void buildDataModel_groupsByMonth() {
+        List<Transaction> txns = List.of(
+                TransactionFixtures.debit("50", "MerchantA", jan(10)),
+                TransactionFixtures.debit("75", "MerchantB", feb(15))
+        );
+
+        ReportDataModel model = generator.buildDataModel(txns, jan(1), feb(28));
+
+        Map<String, BigDecimal[]> trend = model.monthlyTrend();
+        assertTrue(trend.containsKey("2026-01"), "Should have 2026-01");
+        assertTrue(trend.containsKey("2026-02"), "Should have 2026-02");
+        assertEquals(new BigDecimal("50"), trend.get("2026-01")[0]);
+        assertEquals(new BigDecimal("75"), trend.get("2026-02")[0]);
+    }
+
+    @Test
+    void buildDataModel_aggregatesCategoryBreakdown() {
+        Category food = TransactionFixtures.category("Food & Dining");
+        Category travel = TransactionFixtures.category("Travel");
+
+        List<Transaction> txns = List.of(
+                TransactionFixtures.debitWithCategory("100", food, jan(5)),
+                TransactionFixtures.debitWithCategory("50", food, jan(10)),
+                TransactionFixtures.debitWithCategory("200", travel, jan(15))
+        );
+
+        ReportDataModel model = generator.buildDataModel(txns, jan(1), jan(31));
+
+        Map<String, BigDecimal> breakdown = model.categoryBreakdown();
+        assertTrue(breakdown.containsKey("Food & Dining"), "Should have Food & Dining");
+        assertTrue(breakdown.containsKey("Travel"), "Should have Travel");
+        assertEquals(new BigDecimal("150"), breakdown.get("Food & Dining"));
+        assertEquals(new BigDecimal("200"), breakdown.get("Travel"));
+    }
+
+    @Test
+    void buildDataModel_topMerchantsTop10ByAmountDesc() {
+        List<Transaction> txns = new ArrayList<>();
+        // Create 15 merchants with amounts 15, 14, 13, ..., 1
+        for (int i = 15; i >= 1; i--) {
+            txns.add(TransactionFixtures.debit(String.valueOf(i), "Merchant-" + i, jan(i % 28 + 1)));
+        }
+
+        ReportDataModel model = generator.buildDataModel(txns, jan(1), jan(31));
+
+        List<Map.Entry<String, BigDecimal>> top = model.topMerchants();
+        assertEquals(10, top.size(), "Should only return top 10 merchants");
+
+        // Verify sorted descending
+        for (int i = 0; i < top.size() - 1; i++) {
+            assertTrue(top.get(i).getValue().compareTo(top.get(i + 1).getValue()) >= 0,
+                    "Merchants should be sorted by amount descending");
+        }
+
+        // Top merchant should be Merchant-15 with amount 15
+        assertEquals("Merchant-15", top.get(0).getKey());
+        assertEquals(new BigDecimal("15"), top.get(0).getValue());
+    }
+
+    @Test
+    void buildDataModel_tracksInvestments() {
+        Category investments = TransactionFixtures.category("Investments");
+
+        List<Transaction> txns = List.of(
+                TransactionFixtures.debitWithCategory("5000", investments, jan(10))
+        );
+
+        ReportDataModel model = generator.buildDataModel(txns, jan(1), jan(31));
+
+        Map<String, BigDecimal> investMonthly = model.investmentMonthly();
+        assertTrue(investMonthly.containsKey("2026-01"), "Should have investment entry for 2026-01");
+        assertEquals(new BigDecimal("5000"), investMonthly.get("2026-01"));
+    }
+
+    @Test
+    void generate_writesHtmlWithEchartsAndData(@TempDir Path tempDir) throws IOException {
+        repo.add(
+                TransactionFixtures.debit("100", "ShopA", jan(5)),
+                TransactionFixtures.credit("50", jan(10))
+        );
+
+        Path outputPath = tempDir.resolve("report.html");
+        Instant from = jan(1);
+        Instant to = jan(31);
+
+        generator.generate(from, to, outputPath);
+
+        assertTrue(outputPath.toFile().exists(), "Output file should exist");
+        String html = java.nio.file.Files.readString(outputPath);
+        assertTrue(html.startsWith("<!DOCTYPE html>"), "HTML should start with DOCTYPE");
+        assertTrue(html.contains("echarts"), "HTML should contain echarts");
+        assertTrue(html.contains("REPORT_DATA"), "HTML should contain REPORT_DATA");
+    }
+}
