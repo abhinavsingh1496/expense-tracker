@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 public class Category {
 
@@ -39,7 +38,7 @@ public class Category {
                 .map(CategoryRule::getSubCategory)
                 .filter(s -> s != null && !s.isBlank())
                 .distinct()
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public void addRule(CategoryRule rule) {
