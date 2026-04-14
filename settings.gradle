@@ -1,1 +1,8 @@
 rootProject.name = 'expense-tracker'
+
+include 'core'
+include 'email-providers'
+include 'parsers'
+include 'storage'
+include 'reporting'
+include 'cli'

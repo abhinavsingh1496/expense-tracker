@@ -1,0 +1,18 @@
+def echartsVersion = '5.4.3'
+def echartsFile = file('src/main/resources/echarts.min.js')
+
+tasks.register('downloadECharts') {
+    outputs.file(echartsFile)
+    onlyIf { !echartsFile.exists() }
+    doLast {
+        echartsFile.parentFile.mkdirs()
+        new URL("https://cdn.jsdelivr.net/npm/echarts@${echartsVersion}/dist/echarts.min.js")
+            .withInputStream { is -> echartsFile.bytes = is.bytes }
+    }
+}
+
+processResources.dependsOn downloadECharts
+
+dependencies {
+    implementation project(':core')
+}

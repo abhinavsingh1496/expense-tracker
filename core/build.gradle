@@ -1,0 +1,5 @@
+// core module: domain models + interfaces (ports)
+// Zero external dependencies — no frameworks, no DB drivers
+dependencies {
+    // intentionally empty — pure Java domain model
+}
