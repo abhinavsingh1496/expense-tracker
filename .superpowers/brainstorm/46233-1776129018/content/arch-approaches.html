@@ -1,0 +1,63 @@
+<h2>Architectural Approaches</h2>
+<p class="subtitle">Three ways to structure the expense tracker — pick the one that fits your goals</p>
+
+<div class="options">
+
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Single-module Layered Monolith</h3>
+      <p>One Gradle module, clean internal layers: <strong>CLI → Service → Domain → Repository → DB</strong>. Email providers and bank parsers are just classes inside the same JAR.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4><ul>
+          <li>Simplest to build and understand</li>
+          <li>No inter-module wiring overhead</li>
+          <li>Fast iteration</li>
+        </ul></div>
+        <div class="cons"><h4>Cons</h4><ul>
+          <li>Adding new providers/parsers requires touching the same codebase — no hard boundary</li>
+          <li>Harder to test parsers in isolation</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B ⭐ Recommended</div>
+    <div class="content">
+      <h3>Gradle Multi-module Project</h3>
+      <p>Split into focused modules: <strong>core</strong> (domain + interfaces), <strong>email-providers</strong> (Gmail, IMAP adapters), <strong>parsers</strong> (bank/wallet email parsers), <strong>storage</strong> (MySQL), <strong>reporting</strong> (HTML + ECharts), <strong>cli</strong> (entry point).</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4><ul>
+          <li>Each module has a single clear responsibility</li>
+          <li>Parsers and providers are isolated — easy to add new ones</li>
+          <li>Compile-time enforcement of boundaries</li>
+          <li>Scales naturally to REST API module later</li>
+        </ul></div>
+        <div class="cons"><h4>Cons</h4><ul>
+          <li>Slightly more upfront Gradle configuration</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Plugin Architecture (Java ServiceLoader)</h3>
+      <p>Core engine + runtime plugin discovery. Email providers and bank parsers are loaded dynamically via <strong>Java ServiceLoader</strong> — drop a new JAR in a folder to add a parser.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4><ul>
+          <li>Maximum extensibility — add parsers without recompiling core</li>
+          <li>Clean separation between engine and plugins</li>
+        </ul></div>
+        <div class="cons"><h4>Cons</h4><ul>
+          <li>Significant complexity for a personal tool</li>
+          <li>Debugging plugin loading is painful</li>
+          <li>Overkill unless you plan to distribute this</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,90 @@
+<h2>Domain Model</h2>
+<p class="subtitle">Core entities and their relationships</p>
+
+<div class="mockup">
+  <div class="mockup-header">core module — domain objects</div>
+  <div class="mockup-body" style="font-family:monospace;font-size:12px;line-height:1.7">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+
+      <div style="background:#1e3a5f;border:1px solid #2d5a8e;border-radius:6px;padding:14px">
+        <div style="color:#64b5f6;font-weight:bold;font-size:14px;margin-bottom:8px">Transaction</div>
+        <div style="color:#aaa;font-size:11px">
+          <span style="color:#fff176">id</span>: UUID (PK)<br>
+          <span style="color:#fff176">messageId</span>: String (unique — RFC 2822 Message-ID)<br>
+          <span style="color:#fff176">emailSource</span>: EmailSource (FK)<br>
+          <span style="color:#fff176">amount</span>: BigDecimal<br>
+          <span style="color:#fff176">currency</span>: String (default INR)<br>
+          <span style="color:#fff176">type</span>: DEBIT | CREDIT<br>
+          <span style="color:#fff176">accountType</span>: BANK | CREDIT_CARD | WALLET<br>
+          <span style="color:#fff176">merchant</span>: String (nullable)<br>
+          <span style="color:#fff176">description</span>: String<br>
+          <span style="color:#fff176">transactedAt</span>: Instant<br>
+          <span style="color:#fff176">category</span>: Category (FK, nullable)<br>
+          <span style="color:#fff176">subCategory</span>: String (nullable)<br>
+          <span style="color:#fff176">rawEmailSubject</span>: String<br>
+          <span style="color:#fff176">createdAt</span>: Instant
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+
+        <div style="background:#1a3a2a;border:1px solid #2d6b45;border-radius:6px;padding:14px">
+          <div style="color:#81c784;font-weight:bold;font-size:14px;margin-bottom:8px">Category</div>
+          <div style="color:#aaa;font-size:11px">
+            <span style="color:#fff176">id</span>: UUID (PK)<br>
+            <span style="color:#fff176">name</span>: String (e.g. "Food &amp; Dining")<br>
+            <span style="color:#fff176">subCategories</span>: List&lt;String&gt;<br>
+            <span style="color:#fff176">isSystem</span>: boolean (built-in vs user-defined)<br>
+            <span style="color:#fff176">rules</span>: List&lt;CategoryRule&gt;
+          </div>
+        </div>
+
+        <div style="background:#3a2a1a;border:1px solid #6b4f2d;border-radius:6px;padding:14px">
+          <div style="color:#ffcc80;font-weight:bold;font-size:14px;margin-bottom:8px">CategoryRule</div>
+          <div style="color:#aaa;font-size:11px">
+            <span style="color:#fff176">matchType</span>: SENDER | MERCHANT | KEYWORD<br>
+            <span style="color:#fff176">pattern</span>: String (exact or regex)<br>
+            <span style="color:#fff176">subCategory</span>: String (nullable)<br>
+            <span style="color:#fff176">priority</span>: int
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+      <div style="background:#2a1a3a;border:1px solid #4f2d6b;border-radius:6px;padding:14px">
+        <div style="color:#ce93d8;font-weight:bold;font-size:14px;margin-bottom:8px">EmailSource</div>
+        <div style="color:#aaa;font-size:11px">
+          <span style="color:#fff176">id</span>: UUID (PK)<br>
+          <span style="color:#fff176">provider</span>: GMAIL | IMAP<br>
+          <span style="color:#fff176">emailAddress</span>: String<br>
+          <span style="color:#fff176">displayName</span>: String<br>
+          <span style="color:#fff176">config</span>: JSON (OAuth tokens / IMAP host+port)
+        </div>
+      </div>
+
+      <div style="background:#2a2a1a;border:1px solid #6b6b2d;border-radius:6px;padding:14px">
+        <div style="color:#fff176;font-weight:bold;font-size:14px;margin-bottom:8px">SyncWatermark</div>
+        <div style="color:#aaa;font-size:11px">
+          <span style="color:#fff176">emailSourceId</span>: UUID (FK, unique)<br>
+          <span style="color:#fff176">lastSyncedAt</span>: Instant<br>
+          <span style="color:#fff176">lastSyncedMessageId</span>: String<br>
+          <span style="color:#fff176">totalFetched</span>: int
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:14px;padding:10px;background:#1a1a1a;border-radius:6px;font-size:11px;color:#888">
+      <strong style="color:#aaa">Default categories (India):</strong>
+      Food &amp; Dining (Swiggy, Zomato, restaurants) · Travel (Uber, Ola, flights, trains) ·
+      Shopping (Amazon, Flipkart, Myntra) · Bills &amp; Utilities (electricity, internet, mobile) ·
+      Entertainment (Spotify, Netflix, BookMyShow) · Health (pharmacy, hospitals) ·
+      Investments (MF, stocks, SIPs) · Transfers (UPI P2P) · Others
+    </div>
+
+  </div>
+</div>

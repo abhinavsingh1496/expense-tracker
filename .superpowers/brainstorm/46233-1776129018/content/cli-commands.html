@@ -1,0 +1,75 @@
+<h2>CLI Commands</h2>
+<p class="subtitle">Built with Picocli — <code>expense-tracker &lt;command&gt; [options]</code></p>
+
+<div class="mockup">
+  <div class="mockup-header">cli module — command reference</div>
+  <div class="mockup-body" style="font-family:monospace;font-size:12px;line-height:1.8">
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+
+      <div style="background:#1e3a5f;border:1px solid #2d5a8e;border-radius:6px;padding:12px">
+        <div style="color:#64b5f6;font-weight:bold">config add-source</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">Register an email account. Triggers OAuth browser flow for Gmail, prompts for host/port/credentials for IMAP.</div>
+        <div style="color:#90caf9;font-size:11px;margin-top:4px">
+          <code>expense-tracker config add-source --provider gmail --email me@gmail.com</code><br>
+          <code>expense-tracker config add-source --provider imap --host imap.example.com --port 993 --email me@work.com</code>
+        </div>
+      </div>
+
+      <div style="background:#1a3a2a;border:1px solid #2d6b45;border-radius:6px;padding:12px">
+        <div style="color:#81c784;font-weight:bold">sync</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">Fetch emails since last watermark for all (or a specific) source. Parses, deduplicates, auto-categorizes, persists.</div>
+        <div style="color:#90caf9;font-size:11px;margin-top:4px">
+          <code>expense-tracker sync</code> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;— all sources<br>
+          <code>expense-tracker sync --source me@gmail.com</code> &nbsp;— specific source<br>
+          <code>expense-tracker sync --from 2026-01-01</code> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;— override watermark
+        </div>
+      </div>
+
+      <div style="background:#2a1a1a;border:1px solid #6b2d2d;border-radius:6px;padding:12px">
+        <div style="color:#ef9a9a;font-weight:bold">list</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">Query and display transactions in a table. Supports filtering and pagination.</div>
+        <div style="color:#90caf9;font-size:11px;margin-top:4px">
+          <code>expense-tracker list</code> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;— last 30 days<br>
+          <code>expense-tracker list --from 2026-01-01 --to 2026-03-31</code><br>
+          <code>expense-tracker list --category Food --type DEBIT</code><br>
+          <code>expense-tracker list --account-type CREDIT_CARD</code><br>
+          <code>expense-tracker list --export csv --out ~/transactions.csv</code>
+        </div>
+      </div>
+
+      <div style="background:#2a2a1a;border:1px solid #6b6b2d;border-radius:6px;padding:12px">
+        <div style="color:#fff176;font-weight:bold">categorize</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">Manually update category + subcategory of a transaction. Find by ID or interactive fuzzy search.</div>
+        <div style="color:#90caf9;font-size:11px;margin-top:4px">
+          <code>expense-tracker categorize --id &lt;uuid&gt; --category Travel --sub-category Cab</code><br>
+          <code>expense-tracker categorize --interactive</code> &nbsp;— fuzzy search by merchant/amount/date
+        </div>
+      </div>
+
+      <div style="background:#1a2a3a;border:1px solid #2d4f6b;border-radius:6px;padding:12px">
+        <div style="color:#80deea;font-weight:bold">report</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">Generate HTML report with ECharts visualisations. Auto-opens in default browser.</div>
+        <div style="color:#90caf9;font-size:11px;margin-top:4px">
+          <code>expense-tracker report</code> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;— last 6 months<br>
+          <code>expense-tracker report --year 2026</code> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;— full year<br>
+          <code>expense-tracker report --from 2026-01-01 --to 2026-03-31</code><br>
+          <code>expense-tracker report --out ~/reports/q1.html</code> &nbsp;— save without opening
+        </div>
+      </div>
+
+      <div style="background:#2a1a3a;border:1px solid #4f2d6b;border-radius:6px;padding:12px">
+        <div style="color:#ce93d8;font-weight:bold">config</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">Manage email sources, category rules, and app settings.</div>
+        <div style="color:#90caf9;font-size:11px;margin-top:4px">
+          <code>expense-tracker config list-sources</code><br>
+          <code>expense-tracker config add-rule --category Food --match-type MERCHANT --pattern "Zomato"</code><br>
+          <code>expense-tracker config list-rules</code><br>
+          <code>expense-tracker config set initial-sync-days 180</code>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,77 @@
+<h2>Reporting — HTML + Apache ECharts</h2>
+<p class="subtitle">Generated as a single self-contained HTML file, auto-opened in your default browser</p>
+
+<div class="mockup">
+  <div class="mockup-header">Report layout — sections in order</div>
+  <div class="mockup-body" style="font-size:12px">
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+
+      <div style="background:#1e3a5f;border:1px solid #2d5a8e;border-radius:6px;padding:12px">
+        <div style="color:#64b5f6;font-weight:bold">1. Summary Header</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">
+          Date range · Total spent · Total credited · Net cashflow · Number of transactions<br>
+          Breakdown by account type: Bank / Credit Card / Wallet
+        </div>
+      </div>
+
+      <div style="background:#1a3a2a;border:1px solid #2d6b45;border-radius:6px;padding:12px">
+        <div style="color:#81c784;font-weight:bold">2. Month-on-Month Trend (Bar Chart)</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">
+          Grouped bar chart: Debit vs Credit per month.<br>
+          Hover to see exact amounts. Click a bar to drill into that month's transactions.
+        </div>
+      </div>
+
+      <div style="background:#3a1a2a;border:1px solid #6b2d45;border-radius:6px;padding:12px">
+        <div style="color:#f48fb1;font-weight:bold">3. Category Breakdown (Donut + Bar)</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">
+          Donut chart: spend share by category for the period.<br>
+          Stacked bar: month-by-month split per category (Food, Travel, Shopping, etc.).<br>
+          Click a category to see sub-category breakdown.
+        </div>
+      </div>
+
+      <div style="background:#2a2a1a;border:1px solid #6b6b2d;border-radius:6px;padding:12px">
+        <div style="color:#fff176;font-weight:bold">4. Account-wise Split (Pie Chart)</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">
+          How much was spent via Bank account vs Credit Card vs Wallet.<br>
+          Side-by-side: debits and credits separately.
+        </div>
+      </div>
+
+      <div style="background:#1a2a3a;border:1px solid #2d4f6b;border-radius:6px;padding:12px">
+        <div style="color:#80deea;font-weight:bold">5. Top Merchants (Horizontal Bar)</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">
+          Top 10 merchants by total spend for the period.<br>
+          Useful for spotting where money actually goes.
+        </div>
+      </div>
+
+      <div style="background:#2a1a3a;border:1px solid #4f2d6b;border-radius:6px;padding:12px">
+        <div style="color:#ce93d8;font-weight:bold">6. Investment Tracking (Line Chart)</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">
+          Cumulative investment line over time (SIPs, MF purchases, stocks).<br>
+          Sourced from transactions in the "Investments" category.<br>
+          Month-wise investment amount bar overlaid.
+        </div>
+      </div>
+
+      <div style="background:#1e2a1a;border:1px solid #3a5a2d;border-radius:6px;padding:12px">
+        <div style="color:#aed581;font-weight:bold">7. Transaction Table</div>
+        <div style="color:#aaa;font-size:11px;margin-top:4px">
+          Full paginated table of all transactions in the report period.<br>
+          Sortable by date, amount, category. Searchable inline.
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:12px;padding:10px;background:#1a1a1a;border-radius:6px;font-size:11px;color:#888">
+      <strong style="color:#aaa">Implementation:</strong> ReportGenerator (reporting module) queries TransactionRepository,
+      builds a data model, then writes a single <code>.html</code> file with ECharts JS bundled inline (no CDN needed — works offline).
+      Java's <code>Desktop.browse()</code> opens it in the default browser.
+    </div>
+
+  </div>
+</div>
