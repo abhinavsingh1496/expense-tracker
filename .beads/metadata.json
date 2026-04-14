@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "expense_tracker",
+  "project_id": "d80746e8-f4d7-4665-87bf-258b63cbb9e1"
+}
