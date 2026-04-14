@@ -6,7 +6,11 @@
       "Bash(git commit -m ':*)",
       "Bash(bd --version)",
       "Bash(bd init:*)",
-      "Bash(bd create:*)"
+      "Bash(bd create:*)",
+      "Bash(bd prime:*)",
+      "Bash(bd ready:*)",
+      "Bash(bd show:*)",
+      "Bash(./gradlew :core:compileJava:*)"
     ]
   }
 }
