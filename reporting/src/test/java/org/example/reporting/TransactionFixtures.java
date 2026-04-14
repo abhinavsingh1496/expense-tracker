@@ -42,6 +42,34 @@ class TransactionFixtures {
                 .build();
     }
 
+    static Transaction debitWithAccountType(String amount, String merchant, Transaction.AccountType accountType, Instant date) {
+        return Transaction.builder()
+                .messageId("msg-" + UUID.randomUUID())
+                .emailSource(EMAIL_SOURCE)
+                .amount(new BigDecimal(amount))
+                .type(Transaction.Type.DEBIT)
+                .accountType(accountType)
+                .merchant(merchant)
+                .description("Debit from " + merchant)
+                .transactedAt(date)
+                .rawEmailSubject("Debit alert")
+                .build();
+    }
+
+    static Transaction creditCard(String amount, String merchant, Instant date) {
+        return Transaction.builder()
+                .messageId("msg-" + UUID.randomUUID())
+                .emailSource(EMAIL_SOURCE)
+                .amount(new BigDecimal(amount))
+                .type(Transaction.Type.DEBIT)
+                .accountType(Transaction.AccountType.CREDIT_CARD)
+                .merchant(merchant)
+                .description("Debit from " + merchant)
+                .transactedAt(date)
+                .rawEmailSubject("Debit alert")
+                .build();
+    }
+
     static Transaction credit(String amount, Instant date) {
         return Transaction.builder()
                 .messageId("msg-" + UUID.randomUUID())

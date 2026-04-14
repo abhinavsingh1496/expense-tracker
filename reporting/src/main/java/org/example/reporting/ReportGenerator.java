@@ -128,6 +128,7 @@ public class ReportGenerator {
                 ".card{background:#fff;border-radius:8px;padding:16px;flex:1;min-width:140px;box-shadow:0 1px 3px rgba(0,0,0,.1)}" +
                 ".card .label{font-size:12px;color:#666;text-transform:uppercase}" +
                 ".card .value{font-size:24px;font-weight:bold;margin-top:4px}" +
+                ".account-type-row{display:flex;gap:16px;flex-wrap:wrap;flex-basis:100%;margin-top:12px}" +
                 "[id$='-chart']{background:#fff;border-radius:8px;margin-bottom:24px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.1)}" +
                 "#transaction-table{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.1)}" +
                 "table{width:100%;border-collapse:collapse}" +
@@ -136,12 +137,23 @@ public class ReportGenerator {
 
         String initScript = "function fmt(n){return'\\u20B9'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}\n" +
                 "var d=REPORT_DATA;\n" +
-                "document.getElementById('summary-header').innerHTML=\n" +
-                "  '<div class=\"card\"><div class=\"label\">Total Spend</div><div class=\"value\" style=\"color:#e53e3e\">'+fmt(d.totalDebit)+'</div></div>'\n" +
-                " +'<div class=\"card\"><div class=\"label\">Total Income</div><div class=\"value\" style=\"color:#38a169\">'+fmt(d.totalCredit)+'</div></div>'\n" +
-                " +'<div class=\"card\"><div class=\"label\">Net Cashflow</div><div class=\"value\" style=\"color:'+(d.netCashflow>=0?'#38a169':'#e53e3e')+'\">'+" +
+                "(function(){\n" +
+                "  var hdr=document.getElementById('summary-header');\n" +
+                "  hdr.innerHTML=\n" +
+                "    '<div class=\"card\"><div class=\"label\">Total Spend</div><div class=\"value\" style=\"color:#e53e3e\">'+fmt(d.totalDebit)+'</div></div>'\n" +
+                "   +'<div class=\"card\"><div class=\"label\">Total Income</div><div class=\"value\" style=\"color:#38a169\">'+fmt(d.totalCredit)+'</div></div>'\n" +
+                "   +'<div class=\"card\"><div class=\"label\">Net Cashflow</div><div class=\"value\" style=\"color:'+(d.netCashflow>=0?'#38a169':'#e53e3e')+'\">'+" +
                 "fmt(d.netCashflow)+'</div></div>'\n" +
-                " +'<div class=\"card\"><div class=\"label\">Transactions</div><div class=\"value\">'+d.transactionCount+'</div></div>';\n" +
+                "   +'<div class=\"card\"><div class=\"label\">Transactions</div><div class=\"value\">'+d.transactionCount+'</div></div>';\n" +
+                "  var atHtml=Object.keys(d.byAccountType)\n" +
+                "    .filter(function(at){return d.byAccountType[at][0]>0||d.byAccountType[at][1]>0;})\n" +
+                "    .map(function(at){\n" +
+                "      return '<div class=\"card\"><div class=\"label\">'+at.replace(/_/g,' ')+'</div>'\n" +
+                "            +'<div style=\"font-size:13px;margin-top:4px\">Spend:<b style=\"color:#e53e3e\">'+fmt(d.byAccountType[at][0])+'</b></div>'\n" +
+                "            +'<div style=\"font-size:13px\">Income:<b style=\"color:#38a169\">'+fmt(d.byAccountType[at][1])+'</b></div></div>';\n" +
+                "    }).join('');\n" +
+                "  if(atHtml)hdr.insertAdjacentHTML('beforeend','<div class=\"account-type-row\">'+atHtml+'</div>');\n" +
+                "})();\n" +
                 "document.getElementById('transaction-table').innerHTML=\n" +
                 "  '<h3>Transactions</h3><table><thead><tr><th>Date</th><th>Merchant</th><th>Description</th><th>Category</th><th style=\"text-align:right\">Amount</th></tr></thead><tbody>'\n" +
                 " +d.transactions.map(function(t){\n" +

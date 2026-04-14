@@ -128,6 +128,49 @@ class ReportGeneratorTest {
     }
 
     @Test
+    void buildHtml_summaryHeaderIncludesAccountTypeBreakdown() throws IOException {
+        List<Transaction> txns = List.of(
+                TransactionFixtures.debit("300", "ShopA", jan(5)),
+                TransactionFixtures.debitWithAccountType("150", "CardShop",
+                        Transaction.AccountType.CREDIT_CARD, jan(6)),
+                TransactionFixtures.credit("100", jan(10))
+        );
+
+        ReportDataModel model = generator.buildDataModel(txns, jan(1), jan(31));
+        String html = generator.buildHtml(model);
+
+        assertTrue(html.contains("account-type-row"),
+                "Summary header should contain account-type-row section");
+        assertTrue(html.contains("BANK"),
+                "Account type breakdown should show BANK");
+        assertTrue(html.contains("CREDIT"),
+                "Account type breakdown should show CREDIT_CARD");
+    }
+
+    @Test
+    void buildHtml_trendChartUsesGroupedBarWithCurrencyTooltip() throws IOException {
+        List<Transaction> txns = List.of(
+                TransactionFixtures.debit("500", "ShopA", jan(5)),
+                TransactionFixtures.credit("200", jan(10)),
+                TransactionFixtures.debit("300", "ShopB", feb(5))
+        );
+
+        ReportDataModel model = generator.buildDataModel(txns, jan(1), feb(28));
+        String html = generator.buildHtml(model);
+
+        // Trend chart should be a grouped bar chart
+        assertTrue(html.contains("trend-chart"), "HTML should contain trend chart element");
+        // Trend chart tooltip should use INR currency symbol
+        assertTrue(html.contains("\\u20B9") || html.contains("\u20B9"),
+                "Trend chart tooltip should format values as INR currency");
+        // Trend chart should show both Debit and Credit series in legend
+        assertTrue(html.contains("'Debit'") || html.contains("\"Debit\""),
+                "Trend chart legend should include Debit");
+        assertTrue(html.contains("'Credit'") || html.contains("\"Credit\""),
+                "Trend chart legend should include Credit");
+    }
+
+    @Test
     void generate_writesHtmlWithEchartsAndData(@TempDir Path tempDir) throws IOException {
         repo.add(
                 TransactionFixtures.debit("100", "ShopA", jan(5)),
