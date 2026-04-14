@@ -14,8 +14,8 @@ class InMemoryTransactionRepository implements TransactionRepository {
 
     private final List<Transaction> transactions = new ArrayList<>();
 
-    String lastUpdatedId;
-    String lastUpdatedCategoryId;
+    UUID lastUpdatedId;
+    UUID lastUpdatedCategoryId;
     String lastUpdatedSubCategory;
 
     void add(Transaction... txns) {
@@ -37,9 +37,12 @@ class InMemoryTransactionRepository implements TransactionRepository {
         return transactions.stream().anyMatch(t -> t.getMessageId().equals(messageId));
     }
 
+    UUID getLastUpdatedId() { return lastUpdatedId; }
+    UUID getLastUpdatedCategoryId() { return lastUpdatedCategoryId; }
+
     @Override
-    public void updateCategory(UUID id, String categoryId, String subCategory) {
-        this.lastUpdatedId = id.toString();
+    public void updateCategory(UUID id, UUID categoryId, String subCategory) {
+        this.lastUpdatedId = id;
         this.lastUpdatedCategoryId = categoryId;
         this.lastUpdatedSubCategory = subCategory;
     }

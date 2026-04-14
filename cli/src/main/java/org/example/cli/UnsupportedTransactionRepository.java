@@ -19,5 +19,5 @@ class UnsupportedTransactionRepository implements TransactionRepository {
     @Override public void saveAll(List<Transaction> transactions) { throw new UnsupportedOperationException("storage module not wired"); }
     @Override public boolean existsByMessageId(String messageId) { throw new UnsupportedOperationException("storage module not wired"); }
     @Override public List<Transaction> findByDateRange(Instant from, Instant to, TransactionFilter filter) { throw new UnsupportedOperationException("storage module not wired"); }
-    @Override public void updateCategory(UUID id, String categoryId, String subCategory) { throw new UnsupportedOperationException("storage module not wired"); }
+    @Override public void updateCategory(UUID id, UUID categoryId, String subCategory) { throw new UnsupportedOperationException("storage module not wired"); }
 }

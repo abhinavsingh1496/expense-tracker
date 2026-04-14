@@ -14,7 +14,6 @@ import java.util.Optional;
 import java.util.Scanner;
 import java.util.UUID;
 import java.util.concurrent.Callable;
-import java.util.stream.Collectors;
 
 @Command(name = "categorize", mixinStandardHelpOptions = true,
         description = "Categorize transactions manually")
@@ -32,6 +31,9 @@ public class CategorizeCommand implements Callable<Integer> {
 
     @Option(names = {"--sub-category", "--subcategory"}, description = "Subcategory to assign")
     private String subCategory;
+
+    private static final java.time.format.DateTimeFormatter DATE_FMT =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(java.time.ZoneOffset.UTC);
 
     private final TransactionRepository transactionRepository;
     private final CategoryRepository categoryRepository;
@@ -75,7 +77,7 @@ public class CategorizeCommand implements Callable<Integer> {
 
         for (int i = 0; i < matches.size(); i++) {
             Transaction t = matches.get(i);
-            String date = t.getTransactedAt().toString().substring(0, 10);
+            String date = DATE_FMT.format(t.getTransactedAt());
             String merchant = t.getMerchant() != null ? t.getMerchant() : "\u2014";
             System.out.printf("%3d. [%s]  %-8s  %-24s  %s%n",
                     i + 1, date, t.getType(), merchant, t.getAmount());
@@ -112,7 +114,8 @@ public class CategorizeCommand implements Callable<Integer> {
         }
 
         if (catChoice < 1 || catChoice > categories.size()) {
-            return 0;
+            System.err.println("Invalid selection.");
+            return 1;
         }
 
         Category selectedCategory = categories.get(catChoice - 1);
@@ -121,7 +124,7 @@ public class CategorizeCommand implements Callable<Integer> {
         String subCatInput = scanner.nextLine().trim();
         String subCatValue = subCatInput.isEmpty() ? null : subCatInput;
 
-        transactionRepository.updateCategory(selected.getId(), selectedCategory.getId().toString(), subCatValue);
+        transactionRepository.updateCategory(selected.getId(), selectedCategory.getId(), subCatValue);
 
         String subCatSuffix = subCatValue != null ? " / " + subCatValue : "";
         System.out.printf("Updated to '%s'%s%n", selectedCategory.getName(), subCatSuffix);
@@ -135,7 +138,13 @@ public class CategorizeCommand implements Callable<Integer> {
             return 1;
         }
 
-        UUID uuid = UUID.fromString(id);
+        UUID uuid;
+        try {
+            uuid = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            System.err.println("Invalid UUID: " + id);
+            return 1;
+        }
         Optional<Category> found = categoryRepository.findByName(category);
 
         if (found.isEmpty()) {
@@ -144,7 +153,7 @@ public class CategorizeCommand implements Callable<Integer> {
         }
 
         Category selectedCategory = found.get();
-        transactionRepository.updateCategory(uuid, selectedCategory.getId().toString(), subCategory);
+        transactionRepository.updateCategory(uuid, selectedCategory.getId(), subCategory);
 
         String subCatSuffix = subCategory != null ? " / " + subCategory : "";
         System.out.printf("Updated to '%s'%s%n", selectedCategory.getName(), subCatSuffix);
@@ -160,8 +169,8 @@ public class CategorizeCommand implements Callable<Integer> {
                     if (t.getMerchant() != null && t.getMerchant().toLowerCase().contains(q)) return true;
                     if (t.getDescription() != null && t.getDescription().toLowerCase().contains(q)) return true;
                     if (t.getAmount().toPlainString().contains(q)) return true;
-                    return t.getTransactedAt().toString().substring(0, 10).contains(q);
+                    return DATE_FMT.format(t.getTransactedAt()).contains(q);
                 })
-                .collect(Collectors.toList());
+                .toList();
     }
 }

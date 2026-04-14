@@ -94,8 +94,9 @@ class CategorizeCommandTest {
         int exitCode = cmd.call();
 
         assertEquals(0, exitCode);
-        assertEquals(foodCat.getId().toString(), txnRepo.lastUpdatedCategoryId);
+        assertEquals(foodCat.getId(), txnRepo.lastUpdatedCategoryId);
         assertNull(txnRepo.lastUpdatedSubCategory);
+        assertEquals(txnId, txnRepo.getLastUpdatedId());
     }
 
     @Test
@@ -117,6 +118,7 @@ class CategorizeCommandTest {
 
         assertEquals(0, exitCode);
         assertEquals("Electronics", txnRepo.lastUpdatedSubCategory);
+        assertEquals(txnId, txnRepo.getLastUpdatedId());
     }
 
     @Test

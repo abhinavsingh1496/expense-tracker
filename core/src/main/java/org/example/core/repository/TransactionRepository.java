@@ -11,5 +11,5 @@ public interface TransactionRepository {
     void saveAll(List<Transaction> transactions);
     boolean existsByMessageId(String messageId);
     List<Transaction> findByDateRange(Instant from, Instant to, TransactionFilter filter);
-    void updateCategory(UUID id, String categoryId, String subCategory);
+    void updateCategory(UUID id, UUID categoryId, String subCategory);
 }
