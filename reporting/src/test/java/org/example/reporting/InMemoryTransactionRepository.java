@@ -26,6 +26,8 @@ class InMemoryTransactionRepository implements TransactionRepository {
 
     @Override
     public List<Transaction> findByDateRange(Instant from, Instant to, TransactionFilter filter) {
+        // Note: TransactionFilter is intentionally not applied — ReportGenerator always passes
+        // TransactionFilter.all(), so filtering is not needed for these tests.
         return transactions.stream()
                 .filter(t -> !t.getTransactedAt().isBefore(from) && !t.getTransactedAt().isAfter(to))
                 .toList();

@@ -14,6 +14,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.Collections;
 
 public class ReportGenerator {
 
@@ -93,6 +94,13 @@ public class ReportGenerator {
                 .limit(10)
                 .collect(Collectors.toList());
 
+        // Defensive copies of mutable BigDecimal[] arrays to prevent external mutation
+        Map<Transaction.AccountType, BigDecimal[]> byAccountTypeCopy = new LinkedHashMap<>();
+        byAccountType.forEach((k, v) -> byAccountTypeCopy.put(k, new BigDecimal[]{v[0], v[1]}));
+
+        Map<String, BigDecimal[]> monthlyTrendCopy = new TreeMap<>();
+        monthlyTrend.forEach((k, v) -> monthlyTrendCopy.put(k, new BigDecimal[]{v[0], v[1]}));
+
         return new ReportDataModel(
                 from,
                 to,
@@ -100,12 +108,12 @@ public class ReportGenerator {
                 totalCredit,
                 netCashflow,
                 txns.size(),
-                byAccountType,
-                monthlyTrend,
-                categoryBreakdown,
-                topMerchants,
-                investmentMonthly,
-                txns
+                Collections.unmodifiableMap(byAccountTypeCopy),
+                Collections.unmodifiableMap(monthlyTrendCopy),
+                Collections.unmodifiableMap(categoryBreakdown),
+                Collections.unmodifiableList(topMerchants),
+                Collections.unmodifiableMap(investmentMonthly),
+                Collections.unmodifiableList(txns)
         );
     }
 
@@ -304,7 +312,7 @@ public class ReportGenerator {
             } else {
                 sb.append("\"merchant\":null,");
             }
-            sb.append("\"description\":\"").append(esc(t.getDescription())).append("\",");
+            sb.append("\"description\":").append(t.getDescription() == null ? "null" : "\"" + esc(t.getDescription()) + "\"").append(",");
             sb.append("\"transactedAt\":\"").append(t.getTransactedAt().toString()).append("\",");
             if (t.getCategory() != null) {
                 sb.append("\"category\":\"").append(esc(t.getCategory().getName())).append("\",");
@@ -325,7 +333,12 @@ public class ReportGenerator {
     }
 
     private static String esc(String s) {
-        if (s == null) return "";
-        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r");
+        if (s == null) return ""; // deliberate empty-string fallback; callers should handle null explicitly
+        return s.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r")
+                .replace("\t", "\\t")
+                .replace("</script>", "<\\/script>");
     }
 }

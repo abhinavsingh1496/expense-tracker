@@ -7,14 +7,11 @@ import org.example.core.domain.Transaction;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 
 class TransactionFixtures {
 
     private static final EmailSource EMAIL_SOURCE =
             new EmailSource(EmailSource.Provider.GMAIL, "test@example.com", "Test");
-
-    private static final AtomicInteger counter = new AtomicInteger(0);
 
     static Transaction debit(String amount, String merchant, Instant date) {
         return Transaction.builder()
@@ -37,7 +34,7 @@ class TransactionFixtures {
                 .amount(new BigDecimal(amount))
                 .type(Transaction.Type.DEBIT)
                 .accountType(Transaction.AccountType.BANK)
-                .merchant("Merchant-" + counter.incrementAndGet())
+                .merchant("Merchant-" + UUID.randomUUID())
                 .description("Categorized debit")
                 .transactedAt(date)
                 .category(category)
