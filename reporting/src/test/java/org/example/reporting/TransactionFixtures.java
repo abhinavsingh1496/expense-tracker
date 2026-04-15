@@ -42,6 +42,22 @@ class TransactionFixtures {
                 .build();
     }
 
+    static Transaction debitWithCategoryAndSubcategory(String amount, Category category, String subCategory, Instant date) {
+        return Transaction.builder()
+                .messageId("msg-" + UUID.randomUUID())
+                .emailSource(EMAIL_SOURCE)
+                .amount(new BigDecimal(amount))
+                .type(Transaction.Type.DEBIT)
+                .accountType(Transaction.AccountType.BANK)
+                .merchant("Merchant-" + UUID.randomUUID())
+                .description("Categorized debit")
+                .transactedAt(date)
+                .category(category)
+                .subCategory(subCategory)
+                .rawEmailSubject("Debit alert")
+                .build();
+    }
+
     static Transaction debitWithAccountType(String amount, String merchant, Transaction.AccountType accountType, Instant date) {
         return Transaction.builder()
                 .messageId("msg-" + UUID.randomUUID())

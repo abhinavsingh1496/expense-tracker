@@ -49,6 +49,7 @@ public class ReportGenerator {
         Map<String, BigDecimal> categoryBreakdownRaw = new LinkedHashMap<>();
         Map<String, BigDecimal> merchantMap = new LinkedHashMap<>();
         Map<String, BigDecimal> investmentMonthly = new TreeMap<>();
+        Map<String, Map<String, BigDecimal>> categorySubBreakdown = new LinkedHashMap<>();
 
         for (Transaction t : txns) {
             String monthKey = MONTH_FMT.format(t.getTransactedAt());
@@ -63,6 +64,11 @@ public class ReportGenerator {
                 if (t.getCategory() != null) {
                     String catName = t.getCategory().getName();
                     categoryBreakdownRaw.merge(catName, t.getAmount(), BigDecimal::add);
+
+                    String subCat = t.getSubCategory() != null ? t.getSubCategory() : "(unspecified)";
+                    categorySubBreakdown
+                            .computeIfAbsent(catName, k -> new LinkedHashMap<>())
+                            .merge(subCat, t.getAmount(), BigDecimal::add);
 
                     if ("Investments".equals(catName)) {
                         investmentMonthly.merge(monthKey, t.getAmount(), BigDecimal::add);
@@ -101,6 +107,11 @@ public class ReportGenerator {
         Map<String, BigDecimal[]> monthlyTrendCopy = new TreeMap<>();
         monthlyTrend.forEach((k, v) -> monthlyTrendCopy.put(k, new BigDecimal[]{v[0], v[1]}));
 
+        // Unmodifiable deep copy of categorySubBreakdown
+        Map<String, Map<String, BigDecimal>> categorySubBreakdownCopy = new LinkedHashMap<>();
+        categorySubBreakdown.forEach((cat, subMap) ->
+                categorySubBreakdownCopy.put(cat, Collections.unmodifiableMap(new LinkedHashMap<>(subMap))));
+
         return new ReportDataModel(
                 from,
                 to,
@@ -113,7 +124,8 @@ public class ReportGenerator {
                 Collections.unmodifiableMap(categoryBreakdown),
                 Collections.unmodifiableList(topMerchants),
                 Collections.unmodifiableMap(investmentMonthly),
-                Collections.unmodifiableList(txns)
+                Collections.unmodifiableList(txns),
+                Collections.unmodifiableMap(categorySubBreakdownCopy)
         );
     }
 
@@ -225,24 +237,34 @@ public class ReportGenerator {
                 "    series:[{name:'Debit',type:'bar',data:debits,itemStyle:{color:'#e53e3e'}},{name:'Credit',type:'bar',data:credits,itemStyle:{color:'#38a169'}}]});\n" +
                 "})();\n" +
                 "\n" +
-                "// Category breakdown chart\n" +
+                "// Category breakdown chart (donut + subcategory stacked bar drill-down)\n" +
                 "(function(){\n" +
                 "  var cats=Object.keys(d.categoryBreakdown);\n" +
                 "  var pieData=cats.map(function(c){return{name:c,value:d.categoryBreakdown[c]};});\n" +
-                "  var chart=echarts.init(document.getElementById('category-chart'));\n" +
-                "  chart.setOption({title:{text:'Category Breakdown'},tooltip:{trigger:'item'},\n" +
-                "    series:[{type:'pie',radius:'60%',data:pieData}]});\n" +
+                "  var donut=echarts.init(document.getElementById('category-donut-chart'));\n" +
+                "  donut.setOption({title:{text:'Category Breakdown'},tooltip:{trigger:'item',formatter:function(p){return p.name+': '+fmt(p.value)+' ('+p.percent+'%)'}},\n" +
+                "    series:[{type:'pie',radius:['40%','70%'],data:pieData,emphasis:{itemStyle:{shadowBlur:10}}}]});\n" +
+                "  var bar=echarts.init(document.getElementById('category-sub-chart'));\n" +
+                "  function showSub(catName){\n" +
+                "    var sub=d.categorySubBreakdown[catName]||{};\n" +
+                "    var subKeys=Object.keys(sub);\n" +
+                "    bar.setOption({title:{text:catName+' — Subcategory Breakdown'},tooltip:{trigger:'axis'},\n" +
+                "      xAxis:{type:'category',data:subKeys},yAxis:{type:'value'},\n" +
+                "      series:[{type:'bar',data:subKeys.map(function(k){return sub[k];}),itemStyle:{color:'#805ad5'}}]},true);\n" +
+                "  }\n" +
+                "  if(cats.length>0)showSub(cats[0]);\n" +
+                "  donut.on('click',function(p){showSub(p.name);});\n" +
                 "})();\n" +
                 "\n" +
-                "// Account type chart\n" +
+                "// Account-wise spend split pie chart\n" +
                 "(function(){\n" +
                 "  var ats=Object.keys(d.byAccountType);\n" +
-                "  var debits=ats.map(function(a){return d.byAccountType[a][0];});\n" +
-                "  var credits=ats.map(function(a){return d.byAccountType[a][1];});\n" +
+                "  var pieData=ats\n" +
+                "    .filter(function(a){return d.byAccountType[a][0]>0;})\n" +
+                "    .map(function(a){return{name:a.replace(/_/g,' '),value:d.byAccountType[a][0]};});\n" +
                 "  var chart=echarts.init(document.getElementById('account-chart'));\n" +
-                "  chart.setOption({title:{text:'By Account Type'},tooltip:{trigger:'axis'},legend:{data:['Debit','Credit']},\n" +
-                "    xAxis:{type:'category',data:ats},yAxis:{type:'value'},\n" +
-                "    series:[{name:'Debit',type:'bar',data:debits,itemStyle:{color:'#e53e3e'}},{name:'Credit',type:'bar',data:credits,itemStyle:{color:'#38a169'}}]});\n" +
+                "  chart.setOption({title:{text:'Spend by Account Type'},tooltip:{trigger:'item',formatter:function(p){return p.name+': '+fmt(p.value)+' ('+p.percent+'%)';}},\n" +
+                "    series:[{type:'pie',radius:'60%',data:pieData}]});\n" +
                 "})();\n" +
                 "\n" +
                 "// Top merchants chart\n" +
@@ -255,14 +277,18 @@ public class ReportGenerator {
                 "    series:[{type:'bar',data:amounts.slice().reverse(),itemStyle:{color:'#4299e1'}}]});\n" +
                 "})();\n" +
                 "\n" +
-                "// Investment monthly chart\n" +
+                "// Investment tracking chart: monthly bar + cumulative line\n" +
                 "(function(){\n" +
                 "  var months=Object.keys(d.investmentMonthly).sort();\n" +
-                "  var amounts=months.map(function(m){return d.investmentMonthly[m];});\n" +
+                "  var monthly=months.map(function(m){return d.investmentMonthly[m];});\n" +
+                "  var cumulative=[];var sum=0;\n" +
+                "  monthly.forEach(function(v){sum+=Number(v);cumulative.push(sum);});\n" +
                 "  var chart=echarts.init(document.getElementById('investment-chart'));\n" +
-                "  chart.setOption({title:{text:'Investments Monthly'},tooltip:{trigger:'axis'},\n" +
-                "    xAxis:{type:'category',data:months},yAxis:{type:'value'},\n" +
-                "    series:[{type:'line',data:amounts,itemStyle:{color:'#805ad5'},areaStyle:{}}]});\n" +
+                "  chart.setOption({title:{text:'Investment Tracking'},tooltip:{trigger:'axis'},legend:{data:['Monthly','Cumulative']},\n" +
+                "    xAxis:{type:'category',data:months},\n" +
+                "    yAxis:[{type:'value',name:'Monthly'},{type:'value',name:'Cumulative'}],\n" +
+                "    series:[{name:'Monthly',type:'bar',data:monthly,itemStyle:{color:'#805ad5'}},\n" +
+                "            {name:'Cumulative',type:'line',yAxisIndex:1,data:cumulative,itemStyle:{color:'#ed8936'},smooth:true}]});\n" +
                 "})();";
 
         return "<!DOCTYPE html>\n" +
@@ -277,7 +303,8 @@ public class ReportGenerator {
                 "<div id=\"app\">\n" +
                 "  <div id=\"summary-header\"></div>\n" +
                 "  <div id=\"trend-chart\" style=\"height:400px\"></div>\n" +
-                "  <div id=\"category-chart\" style=\"height:400px\"></div>\n" +
+                "  <div id=\"category-donut-chart\" style=\"height:400px\"></div>\n" +
+                "  <div id=\"category-sub-chart\" style=\"height:300px\"></div>\n" +
                 "  <div id=\"account-chart\" style=\"height:400px\"></div>\n" +
                 "  <div id=\"merchant-chart\" style=\"height:400px\"></div>\n" +
                 "  <div id=\"investment-chart\" style=\"height:400px\"></div>\n" +
@@ -354,6 +381,23 @@ public class ReportGenerator {
             if (!firstIm) sb.append(",");
             firstIm = false;
             sb.append("\"").append(esc(entry.getKey())).append("\":").append(entry.getValue());
+        }
+        sb.append("},");
+
+        // categorySubBreakdown
+        sb.append("\"categorySubBreakdown\":{");
+        boolean firstCsb = true;
+        for (Map.Entry<String, Map<String, BigDecimal>> catEntry : model.categorySubBreakdown().entrySet()) {
+            if (!firstCsb) sb.append(",");
+            firstCsb = false;
+            sb.append("\"").append(esc(catEntry.getKey())).append("\":{");
+            boolean firstSub = true;
+            for (Map.Entry<String, BigDecimal> subEntry : catEntry.getValue().entrySet()) {
+                if (!firstSub) sb.append(",");
+                firstSub = false;
+                sb.append("\"").append(esc(subEntry.getKey())).append("\":").append(subEntry.getValue());
+            }
+            sb.append("}");
         }
         sb.append("},");
 

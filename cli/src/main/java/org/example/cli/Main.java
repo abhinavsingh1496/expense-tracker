@@ -10,7 +10,7 @@ import java.util.Scanner;
         mixinStandardHelpOptions = true,
         version = "1.0",
         description = "Personal expense tracker — fetch, parse, and analyse transaction emails.",
-        subcommands = { CategorizeCommand.class, CommandLine.HelpCommand.class }
+        subcommands = { CategorizeCommand.class, ConfigCommand.class, ListCommand.class, ReportCommand.class, CommandLine.HelpCommand.class }
 )
 public class Main implements Runnable {
 
@@ -34,6 +34,44 @@ public class Main implements Runnable {
                             UnsupportedTransactionRepository.instance(),
                             UnsupportedCategoryRepository.instance(),
                             new Scanner(System.in));
+                    return result;
+                }
+                if (type == ConfigCommand.class) {
+                    @SuppressWarnings("unchecked")
+                    K result = (K) new ConfigCommand(
+                            UnsupportedEmailSourceRepository.instance(),
+                            UnsupportedCategoryRepository.instance(),
+                            UnsupportedConfigRepository.instance());
+                    return result;
+                }
+                if (type == ConfigCommand.ListSourcesCommand.class) {
+                    @SuppressWarnings("unchecked")
+                    K result = (K) new ConfigCommand.ListSourcesCommand(UnsupportedEmailSourceRepository.instance());
+                    return result;
+                }
+                if (type == ConfigCommand.ListRulesCommand.class) {
+                    @SuppressWarnings("unchecked")
+                    K result = (K) new ConfigCommand.ListRulesCommand(UnsupportedCategoryRepository.instance());
+                    return result;
+                }
+                if (type == ConfigCommand.SetCommand.class) {
+                    @SuppressWarnings("unchecked")
+                    K result = (K) new ConfigCommand.SetCommand(UnsupportedConfigRepository.instance());
+                    return result;
+                }
+                if (type == ListCommand.class) {
+                    @SuppressWarnings("unchecked")
+                    K result = (K) new ListCommand(UnsupportedTransactionRepository.instance());
+                    return result;
+                }
+                if (type == ConfigCommand.AddRuleCommand.class) {
+                    @SuppressWarnings("unchecked")
+                    K result = (K) new ConfigCommand.AddRuleCommand(UnsupportedCategoryRepository.instance());
+                    return result;
+                }
+                if (type == ReportCommand.class) {
+                    @SuppressWarnings("unchecked")
+                    K result = (K) new ReportCommand(UnsupportedTransactionRepository.instance());
                     return result;
                 }
                 return CommandLine.defaultFactory().create(type);

@@ -213,6 +213,79 @@ class ReportGeneratorTest {
     }
 
     @Test
+    void buildHtml_categoryChartIsDonutWithSubcategoryDrilldown() throws IOException {
+        Category food = TransactionFixtures.category("Food & Dining");
+        Category travel = TransactionFixtures.category("Travel");
+
+        List<Transaction> txns = List.of(
+                TransactionFixtures.debitWithCategoryAndSubcategory("100", food, "Restaurants", jan(5)),
+                TransactionFixtures.debitWithCategoryAndSubcategory("80", food, "Groceries", jan(10)),
+                TransactionFixtures.debitWithCategory("200", travel, jan(15))
+        );
+
+        ReportDataModel model = generator.buildDataModel(txns, jan(1), jan(31));
+        String html = generator.buildHtml(model);
+
+        // Donut: pie with inner radius
+        assertTrue(html.contains("category-donut-chart"), "HTML should contain category-donut-chart element");
+        assertTrue(html.contains("'40%'") && html.contains("'70%'"),
+                "Category chart should be a donut (inner + outer radius)");
+        // Sub-chart for drill-down
+        assertTrue(html.contains("category-sub-chart"), "HTML should contain category-sub-chart element");
+        assertTrue(html.contains("categorySubBreakdown"), "HTML should reference categorySubBreakdown data");
+        // Subcategory data should be in JSON
+        assertTrue(html.contains("Restaurants"), "Subcategory 'Restaurants' should appear in report");
+        assertTrue(html.contains("Groceries"), "Subcategory 'Groceries' should appear in report");
+        // Click handler for drill-down
+        assertTrue(html.contains("donut.on('click'") || html.contains("donut.on(\"click\""),
+                "Donut chart should have a click handler for drill-down");
+    }
+
+    @Test
+    void buildHtml_accountChartIsPieChartWithSpendSplit() throws IOException {
+        List<Transaction> txns = List.of(
+                TransactionFixtures.debit("300", "ShopA", jan(5)),
+                TransactionFixtures.debitWithAccountType("150", "CardShop",
+                        Transaction.AccountType.CREDIT_CARD, jan(6))
+        );
+
+        ReportDataModel model = generator.buildDataModel(txns, jan(1), jan(31));
+        String html = generator.buildHtml(model);
+
+        assertTrue(html.contains("account-chart"), "HTML should contain account-chart element");
+        assertTrue(html.contains("type:'pie'"), "Account chart should be a pie chart");
+        assertTrue(html.contains("Spend by Account Type"), "Pie chart should have correct title");
+        // Debit-only data — credits should not affect pie slices
+        assertTrue(html.contains("BANK") || html.contains("CREDIT"),
+                "Pie data should reference account types");
+    }
+
+    @Test
+    void buildHtml_investmentChartHasMonthlyBarAndCumulativeLine() throws IOException {
+        Category investments = TransactionFixtures.category("Investments");
+
+        List<Transaction> txns = List.of(
+                TransactionFixtures.debitWithCategory("5000", investments, jan(10)),
+                TransactionFixtures.debitWithCategory("3000", investments, feb(10))
+        );
+
+        ReportDataModel model = generator.buildDataModel(txns, jan(1), feb(28));
+        String html = generator.buildHtml(model);
+
+        assertTrue(html.contains("investment-chart"), "HTML should contain investment-chart element");
+        assertTrue(html.contains("Investment Tracking"), "Investment chart should have correct title");
+        // Combo chart: monthly bar series
+        assertTrue(html.contains("name:'Monthly'") && html.contains("type:'bar'"),
+                "Investment chart should have a Monthly bar series");
+        // Combo chart: cumulative line series
+        assertTrue(html.contains("name:'Cumulative'") && html.contains("type:'line'"),
+                "Investment chart should have a Cumulative line series");
+        // Dual y-axes for the combo
+        assertTrue(html.contains("yAxisIndex:1"),
+                "Cumulative line should use secondary y-axis");
+    }
+
+    @Test
     void generate_writesHtmlWithEchartsAndData(@TempDir Path tempDir) throws IOException {
         repo.add(
                 TransactionFixtures.debit("100", "ShopA", jan(5)),
