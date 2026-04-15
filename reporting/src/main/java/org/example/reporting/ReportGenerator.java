@@ -154,16 +154,65 @@ public class ReportGenerator {
                 "    }).join('');\n" +
                 "  if(atHtml)hdr.insertAdjacentHTML('beforeend','<div class=\"account-type-row\">'+atHtml+'</div>');\n" +
                 "})();\n" +
-                "document.getElementById('transaction-table').innerHTML=\n" +
-                "  '<h3>Transactions</h3><table><thead><tr><th>Date</th><th>Merchant</th><th>Description</th><th>Category</th><th style=\"text-align:right\">Amount</th></tr></thead><tbody>'\n" +
-                " +d.transactions.map(function(t){\n" +
-                "    return '<tr><td>'+t.transactedAt.substring(0,10)+'</td>'\n" +
-                "          +'<td>'+(t.merchant||'\\u2014')+'</td>'\n" +
-                "          +'<td>'+t.description+'</td>'\n" +
-                "          +'<td>'+(t.category||'\\u2014')+'</td>'\n" +
-                "          +'<td style=\"text-align:right;color:'+(t.type==='DEBIT'?'#e53e3e':'#38a169')+'\">'+" +
-                "fmt(t.amount)+'</td></tr>';\n" +
-                "  }).join('')+'</tbody></table>';\n" +
+                "// Transaction table: paginated, sortable, searchable\n" +
+                "(function(){\n" +
+                "  var PAGE=25,pg=0,sCol=0,sAsc=true,q='';\n" +
+                "  var con=document.getElementById('transaction-table');\n" +
+                "  function gv(t,c){\n" +
+                "    return c===0?t.transactedAt:c===1?(t.merchant||''):c===2?(t.description||''):\n" +
+                "           c===3?(t.category||''):Number(t.amount)*(t.type==='DEBIT'?-1:1);\n" +
+                "  }\n" +
+                "  function filt(){\n" +
+                "    if(!q)return d.transactions;\n" +
+                "    var lq=q.toLowerCase();\n" +
+                "    return d.transactions.filter(function(t){\n" +
+                "      return (t.merchant||'').toLowerCase().indexOf(lq)>=0||\n" +
+                "             (t.description||'').toLowerCase().indexOf(lq)>=0||\n" +
+                "             (t.category||'').toLowerCase().indexOf(lq)>=0;\n" +
+                "    });\n" +
+                "  }\n" +
+                "  function draw(){\n" +
+                "    var data=filt().slice().sort(function(a,b){\n" +
+                "      var av=gv(a,sCol),bv=gv(b,sCol);\n" +
+                "      return av<bv?(sAsc?-1:1):av>bv?(sAsc?1:-1):0;\n" +
+                "    });\n" +
+                "    var tot=data.length,maxPg=Math.max(0,Math.ceil(tot/PAGE)-1);\n" +
+                "    if(pg>maxPg)pg=maxPg;\n" +
+                "    var slice=data.slice(pg*PAGE,(pg+1)*PAGE);\n" +
+                "    var cols=['Date','Merchant','Description','Category','Amount'];\n" +
+                "    var hdr=cols.map(function(c,i){\n" +
+                "      var arr=sCol===i?(sAsc?' \\u2191':' \\u2193'):'';\n" +
+                "      return '<th data-col=\"'+i+'\" style=\"cursor:pointer'+(i===4?';text-align:right':'')+'\">'+(c+arr)+'</th>';\n" +
+                "    }).join('');\n" +
+                "    var body=slice.map(function(t){\n" +
+                "      return '<tr><td>'+t.transactedAt.substring(0,10)+'</td>'\n" +
+                "            +'<td>'+(t.merchant||'\\u2014')+'</td>'\n" +
+                "            +'<td>'+(t.description||'\\u2014')+'</td>'\n" +
+                "            +'<td>'+(t.category||'\\u2014')+'</td>'\n" +
+                "            +'<td style=\"text-align:right;color:'+(t.type==='DEBIT'?'#e53e3e':'#38a169')+'\">'+fmt(t.amount)+'</td></tr>';\n" +
+                "    }).join('');\n" +
+                "    var s=tot===0?0:pg*PAGE+1,e=Math.min((pg+1)*PAGE,tot);\n" +
+                "    con.innerHTML='<h3>Transactions</h3>'\n" +
+                "      +'<input id=\"tx-search\" type=\"text\" placeholder=\"Search\\u2026\" style=\"width:100%;box-sizing:border-box;padding:8px;margin-bottom:12px;border:1px solid #ddd;border-radius:4px\">'\n" +
+                "      +'<table><thead><tr>'+hdr+'</tr></thead><tbody>'+body+'</tbody></table>'\n" +
+                "      +'<div style=\"display:flex;align-items:center;gap:12px;margin-top:12px\">'\n" +
+                "      +'<button id=\"tx-prev\"'+(pg===0?' disabled':'')+'>&#8592; Prev</button>'\n" +
+                "      +'<span>'+(tot===0?'0 results':s+'\\u2013'+e+' of '+tot)+'</span>'\n" +
+                "      +'<button id=\"tx-next\"'+(pg>=maxPg?' disabled':'')+'>Next &#8594;</button>'\n" +
+                "      +'</div>';\n" +
+                "    document.getElementById('tx-search').value=q;\n" +
+                "    document.getElementById('tx-search').oninput=function(){q=this.value;pg=0;draw();};\n" +
+                "    document.getElementById('tx-prev').onclick=function(){if(pg>0){pg--;draw();}};\n" +
+                "    document.getElementById('tx-next').onclick=function(){if(pg<maxPg){pg++;draw();}};\n" +
+                "    con.querySelector('thead').onclick=function(e){\n" +
+                "      var el=e.target;while(el&&!el.getAttribute('data-col'))el=el.parentNode;\n" +
+                "      if(!el)return;\n" +
+                "      var c=parseInt(el.getAttribute('data-col'));\n" +
+                "      sCol===c?sAsc=!sAsc:(sCol=c,sAsc=true);pg=0;draw();\n" +
+                "    };\n" +
+                "  }\n" +
+                "  draw();\n" +
+                "})();\n" +
                 "\n" +
                 "// Monthly trend chart\n" +
                 "(function(){\n" +

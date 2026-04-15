@@ -171,6 +171,48 @@ class ReportGeneratorTest {
     }
 
     @Test
+    void buildHtml_merchantChartIsHorizontalBarWithTopMerchants() throws IOException {
+        List<Transaction> txns = List.of(
+                TransactionFixtures.debit("500", "Supermart", jan(5)),
+                TransactionFixtures.debit("300", "FuelStation", jan(10)),
+                TransactionFixtures.debit("200", "BookShop", jan(15))
+        );
+
+        ReportDataModel model = generator.buildDataModel(txns, jan(1), jan(31));
+        String html = generator.buildHtml(model);
+
+        assertTrue(html.contains("merchant-chart"), "HTML should contain merchant-chart element");
+        assertTrue(html.contains("topMerchants"), "HTML should reference topMerchants data");
+        // Horizontal bar: xAxis is value-axis, yAxis is category-axis
+        assertTrue(html.contains("xAxis:{type:'value'}") || html.contains("xAxis: {type: 'value'}"),
+                "Merchant chart should use value xAxis (horizontal bar)");
+        assertTrue(html.contains("yAxis:{type:'category'") || html.contains("yAxis: {type: 'category'"),
+                "Merchant chart should use category yAxis (horizontal bar)");
+        // Top merchant should appear in the JSON data
+        assertTrue(html.contains("Supermart"), "Top merchant name should appear in report");
+    }
+
+    @Test
+    void buildHtml_transactionTableHasSearchSortAndPagination() throws IOException {
+        List<Transaction> txns = new ArrayList<>();
+        for (int i = 1; i <= 30; i++) {
+            txns.add(TransactionFixtures.debit(String.valueOf(i * 10), "Merchant-" + i, jan(i % 28 + 1)));
+        }
+
+        ReportDataModel model = generator.buildDataModel(txns, jan(1), jan(31));
+        String html = generator.buildHtml(model);
+
+        assertTrue(html.contains("tx-search"), "Table should have a search input");
+        assertTrue(html.contains("tx-prev"), "Table should have a prev pagination button");
+        assertTrue(html.contains("tx-next"), "Table should have a next pagination button");
+        assertTrue(html.contains("data-col"), "Column headers should carry data-col for sort");
+        assertTrue(html.contains("cursor:pointer"), "Column headers should show pointer cursor");
+        // PAGE=25 means with 30 rows the next button should be enabled on first render
+        assertTrue(html.contains("PAGE=25") || html.contains("var PAGE=25"),
+                "Page size should be 25");
+    }
+
+    @Test
     void generate_writesHtmlWithEchartsAndData(@TempDir Path tempDir) throws IOException {
         repo.add(
                 TransactionFixtures.debit("100", "ShopA", jan(5)),
