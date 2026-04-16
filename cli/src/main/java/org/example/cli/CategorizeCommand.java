@@ -57,6 +57,11 @@ public class CategorizeCommand implements Callable<Integer> {
         this.interactive = interactive;
     }
 
+    /** Package-visible setters for unit testing the --id path. */
+    void setId(String id) { this.id = id; }
+    void setCategory(String category) { this.category = category; }
+    void setSubCategory(String subCategory) { this.subCategory = subCategory; }
+
     @Override
     public Integer call() {
         if (interactive) return runInteractive();

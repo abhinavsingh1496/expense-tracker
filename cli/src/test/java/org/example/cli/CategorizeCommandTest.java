@@ -162,4 +162,109 @@ class CategorizeCommandTest {
         assertEquals(0, exitCode);
         assertNull(txnRepo.lastUpdatedCategoryId);
     }
+
+    // ---- --id (byId) path tests ----
+
+    @Test
+    void byId_updatesCategoryWithoutSubcategory() {
+        InMemoryTransactionRepository txnRepo = new InMemoryTransactionRepository();
+        InMemoryCategoryRepository catRepo = new InMemoryCategoryRepository();
+
+        UUID txnId = UUID.randomUUID();
+        txnRepo.add(TransactionFixtures.withMerchant(txnId, "Swiggy"));
+        Category food = TransactionFixtures.category("Food & Dining");
+        catRepo.add(food);
+
+        CategorizeCommand cmd = new CategorizeCommand(txnRepo, catRepo, new Scanner(""));
+        cmd.setId(txnId.toString());
+        cmd.setCategory("Food & Dining");
+
+        int exitCode = cmd.call();
+
+        assertEquals(0, exitCode);
+        assertEquals(txnId, txnRepo.getLastUpdatedId());
+        assertEquals(food.getId(), txnRepo.lastUpdatedCategoryId);
+        assertNull(txnRepo.lastUpdatedSubCategory);
+    }
+
+    @Test
+    void byId_updatesCategoryAndSubcategory() {
+        InMemoryTransactionRepository txnRepo = new InMemoryTransactionRepository();
+        InMemoryCategoryRepository catRepo = new InMemoryCategoryRepository();
+
+        UUID txnId = UUID.randomUUID();
+        txnRepo.add(TransactionFixtures.withMerchant(txnId, "Amazon"));
+        Category shopping = TransactionFixtures.category("Shopping");
+        catRepo.add(shopping);
+
+        CategorizeCommand cmd = new CategorizeCommand(txnRepo, catRepo, new Scanner(""));
+        cmd.setId(txnId.toString());
+        cmd.setCategory("Shopping");
+        cmd.setSubCategory("Electronics");
+
+        int exitCode = cmd.call();
+
+        assertEquals(0, exitCode);
+        assertEquals(txnId, txnRepo.getLastUpdatedId());
+        assertEquals(shopping.getId(), txnRepo.lastUpdatedCategoryId);
+        assertEquals("Electronics", txnRepo.lastUpdatedSubCategory);
+    }
+
+    @Test
+    void byId_missingIdReturnsError() {
+        InMemoryTransactionRepository txnRepo = new InMemoryTransactionRepository();
+        InMemoryCategoryRepository catRepo = new InMemoryCategoryRepository();
+
+        CategorizeCommand cmd = new CategorizeCommand(txnRepo, catRepo, new Scanner(""));
+        cmd.setCategory("Food & Dining");
+        // id not set
+
+        int exitCode = cmd.call();
+
+        assertEquals(1, exitCode);
+    }
+
+    @Test
+    void byId_missingCategoryReturnsError() {
+        InMemoryTransactionRepository txnRepo = new InMemoryTransactionRepository();
+        InMemoryCategoryRepository catRepo = new InMemoryCategoryRepository();
+
+        CategorizeCommand cmd = new CategorizeCommand(txnRepo, catRepo, new Scanner(""));
+        cmd.setId(UUID.randomUUID().toString());
+        // category not set
+
+        int exitCode = cmd.call();
+
+        assertEquals(1, exitCode);
+    }
+
+    @Test
+    void byId_invalidUuidReturnsError() {
+        InMemoryTransactionRepository txnRepo = new InMemoryTransactionRepository();
+        InMemoryCategoryRepository catRepo = new InMemoryCategoryRepository();
+
+        catRepo.add(TransactionFixtures.category("Food & Dining"));
+
+        CategorizeCommand cmd = new CategorizeCommand(txnRepo, catRepo, new Scanner(""));
+        cmd.setId("not-a-valid-uuid");
+        cmd.setCategory("Food & Dining");
+
+        int exitCode = cmd.call();
+
+        assertEquals(1, exitCode);
+    }
+
+    @Test
+    void byId_unknownCategoryReturnsError() {
+        InMemoryTransactionRepository txnRepo = new InMemoryTransactionRepository();
+        InMemoryCategoryRepository catRepo = new InMemoryCategoryRepository();
+
+        CategorizeCommand cmd = new CategorizeCommand(txnRepo, catRepo, new Scanner(""));
+        cmd.setId(UUID.randomUUID().toString());
+        cmd.setCategory("NonExistentCategory");
+
+        int exitCode = cmd.call();
+
+        assertEquals(1, exitCode);
+    }
 }
