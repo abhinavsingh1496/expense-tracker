@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -50,6 +51,13 @@ public class JsonFileEmailSourceRepository implements EmailSourceRepository {
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to write " + filePath, e);
         }
+    }
+
+    @Override
+    public Optional<EmailSource> findByEmail(String emailAddress) {
+        return findAll().stream()
+                .filter(s -> s.getEmailAddress().equalsIgnoreCase(emailAddress))
+                .findFirst();
     }
 
     // --- serialization ---

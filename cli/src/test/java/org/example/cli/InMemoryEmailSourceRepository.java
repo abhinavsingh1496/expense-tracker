@@ -6,6 +6,7 @@ import org.example.core.repository.EmailSourceRepository;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 class InMemoryEmailSourceRepository implements EmailSourceRepository {
 
@@ -23,5 +24,12 @@ class InMemoryEmailSourceRepository implements EmailSourceRepository {
     @Override
     public void save(EmailSource source) {
         sources.add(source);
+    }
+
+    @Override
+    public Optional<EmailSource> findByEmail(String emailAddress) {
+        return sources.stream()
+                .filter(s -> s.getEmailAddress().equalsIgnoreCase(emailAddress))
+                .findFirst();
     }
 }
