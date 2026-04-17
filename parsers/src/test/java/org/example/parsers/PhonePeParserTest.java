@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PhonePeParserTest {
 
-    private PhonePeParser parser;
     private static final EmailSource PHONEPE_SOURCE = new EmailSource(
             EmailSource.Provider.GMAIL, "me@gmail.com", "Test");
+    private PhonePeParser parser;
 
     @BeforeEach
     void setUp() {

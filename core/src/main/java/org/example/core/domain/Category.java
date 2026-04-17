@@ -24,15 +24,25 @@ public class Category {
         this(null, name, system, List.of());
     }
 
-    public UUID getId() { return id; }
-    public String getName() { return name; }
-    public boolean isSystem() { return system; }
+    public UUID getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public boolean isSystem() {
+        return system;
+    }
 
     public List<CategoryRule> getRules() {
         return Collections.unmodifiableList(rules);
     }
 
-    /** Derived from distinct subCategory values across all rules. */
+    /**
+     * Derived from distinct subCategory values across all rules.
+     */
     public List<String> getSubCategories() {
         return rules.stream()
                 .map(CategoryRule::getSubCategory)

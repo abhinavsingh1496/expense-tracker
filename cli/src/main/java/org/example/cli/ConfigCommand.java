@@ -11,6 +11,7 @@ import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
 import java.util.List;
+import java.util.Scanner;
 import java.util.concurrent.Callable;
 
 @Command(
@@ -18,6 +19,7 @@ import java.util.concurrent.Callable;
         mixinStandardHelpOptions = true,
         description = "Manage application configuration",
         subcommands = {
+                ConfigCommand.AddSourceCommand.class,
                 ConfigCommand.ListSourcesCommand.class,
                 ConfigCommand.ListRulesCommand.class,
                 ConfigCommand.SetCommand.class,
@@ -41,6 +43,78 @@ public class ConfigCommand implements Runnable {
     @Override
     public void run() {
         picocli.CommandLine.usage(this, System.out);
+    }
+
+    // -------------------------------------------------------------------------
+
+    @Command(name = "add-source", mixinStandardHelpOptions = true,
+            description = "Add an email source. IMAP prompts for a password; Gmail OAuth is not yet supported.")
+    static class AddSourceCommand implements Callable<Integer> {
+
+        private final EmailSourceRepository emailSourceRepository;
+        private final Scanner scanner;
+        @Option(names = {"--provider"}, required = true,
+                description = "Email provider: IMAP or GMAIL")
+        private EmailSource.Provider provider;
+        @Option(names = {"--email"}, required = true,
+                description = "Email address of this source (also used as IMAP username)")
+        private String email;
+        @Option(names = {"--host"}, description = "IMAP server hostname")
+        private String host;
+        @Option(names = {"--port"}, description = "IMAP port (default 993)", defaultValue = "993")
+        private int port = 993;
+        @Option(names = {"--display-name"}, description = "Optional display name")
+        private String displayName;
+
+        AddSourceCommand(EmailSourceRepository emailSourceRepository, Scanner scanner) {
+            this.emailSourceRepository = emailSourceRepository;
+            this.scanner = scanner;
+        }
+
+        void setProvider(EmailSource.Provider provider) {
+            this.provider = provider;
+        }
+
+        void setEmail(String email) {
+            this.email = email;
+        }
+
+        void setHost(String host) {
+            this.host = host;
+        }
+
+        void setPort(int port) {
+            this.port = port;
+        }
+
+        void setDisplayName(String displayName) {
+            this.displayName = displayName;
+        }
+
+        @Override
+        public Integer call() {
+            if (provider == EmailSource.Provider.GMAIL) {
+                System.out.println("Gmail OAuth is not yet supported. Use --provider IMAP.");
+                return 1;
+            }
+
+            if (host == null || host.isBlank()) {
+                System.err.println("--host is required for IMAP sources.");
+                return 1;
+            }
+
+            System.out.print("Password: ");
+            String password = scanner.nextLine().trim();
+
+            String configJson = "{\"host\":\"" + host + "\",\"port\":" + port
+                    + ",\"username\":\"" + email + "\",\"password\":\"" + password + "\"}";
+
+            EmailSource source = new EmailSource(provider, email, displayName);
+            source.setConfigJson(configJson);
+            emailSourceRepository.save(source);
+            System.out.printf("Added %s source: %s%n", provider, email);
+            return 0;
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -115,21 +189,26 @@ public class ConfigCommand implements Runnable {
             description = "Set a configuration property (key=value)")
     static class SetCommand implements Callable<Integer> {
 
+        private final ConfigRepository configRepository;
         @Parameters(index = "0", description = "Property key", defaultValue = "")
         private String key;
-
         @Parameters(index = "1", description = "Property value", defaultValue = "")
         private String value;
-
-        private final ConfigRepository configRepository;
 
         SetCommand(ConfigRepository configRepository) {
             this.configRepository = configRepository;
         }
 
-        /** Package-visible setters for unit testing. */
-        void setKey(String key) { this.key = key; }
-        void setValue(String value) { this.value = value; }
+        /**
+         * Package-visible setters for unit testing.
+         */
+        void setKey(String key) {
+            this.key = key;
+        }
+
+        void setValue(String value) {
+            this.value = value;
+        }
 
         @Override
         public Integer call() {
@@ -145,32 +224,41 @@ public class ConfigCommand implements Runnable {
             description = "Add a categorization rule")
     static class AddRuleCommand implements Callable<Integer> {
 
+        private final CategoryRepository categoryRepository;
         @Option(names = {"--category"}, required = true, description = "Category name")
         private String categoryName;
-
         @Option(names = {"--match-type"}, required = true, description = "Match type: SENDER, MERCHANT, KEYWORD")
         private CategoryRule.MatchType matchType;
-
         @Option(names = {"--pattern"}, required = true, description = "Pattern to match")
         private String pattern;
-
         @Option(names = {"--sub-category"}, description = "Sub-category label")
         private String subCategory;
-
         @Option(names = {"--priority"}, description = "Priority (lower = higher priority, default 0)", defaultValue = "0")
         private int priority;
-
-        private final CategoryRepository categoryRepository;
 
         AddRuleCommand(CategoryRepository categoryRepository) {
             this.categoryRepository = categoryRepository;
         }
 
-        void setCategoryName(String categoryName) { this.categoryName = categoryName; }
-        void setMatchType(CategoryRule.MatchType matchType) { this.matchType = matchType; }
-        void setPattern(String pattern) { this.pattern = pattern; }
-        void setSubCategory(String subCategory) { this.subCategory = subCategory; }
-        void setPriority(int priority) { this.priority = priority; }
+        void setCategoryName(String categoryName) {
+            this.categoryName = categoryName;
+        }
+
+        void setMatchType(CategoryRule.MatchType matchType) {
+            this.matchType = matchType;
+        }
+
+        void setPattern(String pattern) {
+            this.pattern = pattern;
+        }
+
+        void setSubCategory(String subCategory) {
+            this.subCategory = subCategory;
+        }
+
+        void setPriority(int priority) {
+            this.priority = priority;
+        }
 
         @Override
         public Integer call() {

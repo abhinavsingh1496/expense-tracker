@@ -2,84 +2,187 @@
 <p class="subtitle">Managed by Flyway migrations — versioned, repeatable, safe to run on empty DB</p>
 
 <div class="mockup">
-  <div class="mockup-header">storage module — tables</div>
-  <div class="mockup-body" style="font-family:monospace;font-size:11px;line-height:1.8">
+    <div class="mockup-header">storage module — tables</div>
+    <div class="mockup-body" style="font-family:monospace;font-size:11px;line-height:1.8">
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
 
-      <div style="background:#1e3a5f;border:1px solid #2d5a8e;border-radius:6px;padding:12px">
-        <div style="color:#64b5f6;font-weight:bold;font-size:13px;margin-bottom:8px">email_sources</div>
-        <table style="width:100%;border-collapse:collapse">
-          <tr><td style="color:#fff176;padding:1px 6px">id</td><td style="color:#aaa">CHAR(36) PK</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">provider</td><td style="color:#aaa">VARCHAR(20) — GMAIL|IMAP</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">email_address</td><td style="color:#aaa">VARCHAR(255) UNIQUE</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">display_name</td><td style="color:#aaa">VARCHAR(255)</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">config_json</td><td style="color:#aaa">TEXT (tokens/host/port)</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">created_at</td><td style="color:#aaa">DATETIME</td></tr>
-        </table>
-      </div>
+            <div style="background:#1e3a5f;border:1px solid #2d5a8e;border-radius:6px;padding:12px">
+                <div style="color:#64b5f6;font-weight:bold;font-size:13px;margin-bottom:8px">email_sources</div>
+                <table style="width:100%;border-collapse:collapse">
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">id</td>
+                        <td style="color:#aaa">CHAR(36) PK</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">provider</td>
+                        <td style="color:#aaa">VARCHAR(20) — GMAIL|IMAP</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">email_address</td>
+                        <td style="color:#aaa">VARCHAR(255) UNIQUE</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">display_name</td>
+                        <td style="color:#aaa">VARCHAR(255)</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">config_json</td>
+                        <td style="color:#aaa">TEXT (tokens/host/port)</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">created_at</td>
+                        <td style="color:#aaa">DATETIME</td>
+                    </tr>
+                </table>
+            </div>
 
-      <div style="background:#2a2a1a;border:1px solid #6b6b2d;border-radius:6px;padding:12px">
-        <div style="color:#fff176;font-weight:bold;font-size:13px;margin-bottom:8px">sync_watermarks</div>
-        <table style="width:100%;border-collapse:collapse">
-          <tr><td style="color:#fff176;padding:1px 6px">email_source_id</td><td style="color:#aaa">CHAR(36) PK+FK</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">last_synced_at</td><td style="color:#aaa">DATETIME</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">last_message_id</td><td style="color:#aaa">VARCHAR(512)</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">total_fetched</td><td style="color:#aaa">INT DEFAULT 0</td></tr>
-        </table>
-      </div>
+            <div style="background:#2a2a1a;border:1px solid #6b6b2d;border-radius:6px;padding:12px">
+                <div style="color:#fff176;font-weight:bold;font-size:13px;margin-bottom:8px">sync_watermarks</div>
+                <table style="width:100%;border-collapse:collapse">
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">email_source_id</td>
+                        <td style="color:#aaa">CHAR(36) PK+FK</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">last_synced_at</td>
+                        <td style="color:#aaa">DATETIME</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">last_message_id</td>
+                        <td style="color:#aaa">VARCHAR(512)</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">total_fetched</td>
+                        <td style="color:#aaa">INT DEFAULT 0</td>
+                    </tr>
+                </table>
+            </div>
 
-    </div>
-
-    <div style="background:#1a3a2a;border:1px solid #2d6b45;border-radius:6px;padding:12px;margin-bottom:14px">
-      <div style="color:#81c784;font-weight:bold;font-size:13px;margin-bottom:8px">categories</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <table style="width:100%;border-collapse:collapse">
-          <tr><td style="color:#fff176;padding:1px 6px">id</td><td style="color:#aaa">CHAR(36) PK</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">name</td><td style="color:#aaa">VARCHAR(100) UNIQUE</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">is_system</td><td style="color:#aaa">BOOLEAN</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">display_order</td><td style="color:#aaa">INT</td></tr>
-        </table>
-        <div>
-          <div style="color:#a5d6a7;font-size:11px;margin-bottom:4px">category_rules (child table)</div>
-          <table style="width:100%;border-collapse:collapse">
-            <tr><td style="color:#fff176;padding:1px 6px">id</td><td style="color:#aaa">CHAR(36) PK</td></tr>
-            <tr><td style="color:#fff176;padding:1px 6px">category_id</td><td style="color:#aaa">CHAR(36) FK</td></tr>
-            <tr><td style="color:#fff176;padding:1px 6px">match_type</td><td style="color:#aaa">SENDER|MERCHANT|KEYWORD</td></tr>
-            <tr><td style="color:#fff176;padding:1px 6px">pattern</td><td style="color:#aaa">VARCHAR(255)</td></tr>
-            <tr><td style="color:#fff176;padding:1px 6px">sub_category</td><td style="color:#aaa">VARCHAR(100) NULL</td></tr>
-            <tr><td style="color:#fff176;padding:1px 6px">priority</td><td style="color:#aaa">INT DEFAULT 100</td></tr>
-          </table>
         </div>
-      </div>
-    </div>
 
-    <div style="background:#1e2a1a;border:1px solid #3a5a2d;border-radius:6px;padding:12px">
-      <div style="color:#aed581;font-weight:bold;font-size:13px;margin-bottom:8px">transactions <span style="color:#aaa;font-weight:normal;font-size:11px">(main table)</span></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <table style="width:100%;border-collapse:collapse">
-          <tr><td style="color:#fff176;padding:1px 6px">id</td><td style="color:#aaa">CHAR(36) PK</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">message_id</td><td style="color:#aaa">VARCHAR(512) UNIQUE</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">email_source_id</td><td style="color:#aaa">CHAR(36) FK</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">amount</td><td style="color:#aaa">DECIMAL(15,2)</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">currency</td><td style="color:#aaa">CHAR(3) DEFAULT 'INR'</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">type</td><td style="color:#aaa">ENUM(DEBIT, CREDIT)</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">account_type</td><td style="color:#aaa">ENUM(BANK, CREDIT_CARD, WALLET)</td></tr>
-        </table>
-        <table style="width:100%;border-collapse:collapse">
-          <tr><td style="color:#fff176;padding:1px 6px">merchant</td><td style="color:#aaa">VARCHAR(255) NULL</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">description</td><td style="color:#aaa">TEXT</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">transacted_at</td><td style="color:#aaa">DATETIME — indexed</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">category_id</td><td style="color:#aaa">CHAR(36) FK NULL</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">sub_category</td><td style="color:#aaa">VARCHAR(100) NULL</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">raw_email_subject</td><td style="color:#aaa">VARCHAR(500)</td></tr>
-          <tr><td style="color:#fff176;padding:1px 6px">created_at</td><td style="color:#aaa">DATETIME</td></tr>
-        </table>
-      </div>
-      <div style="margin-top:8px;color:#888;font-size:10px">
-        Indexes: transacted_at · category_id · email_source_id · (email_source_id, transacted_at)
-      </div>
-    </div>
+        <div style="background:#1a3a2a;border:1px solid #2d6b45;border-radius:6px;padding:12px;margin-bottom:14px">
+            <div style="color:#81c784;font-weight:bold;font-size:13px;margin-bottom:8px">categories</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <table style="width:100%;border-collapse:collapse">
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">id</td>
+                        <td style="color:#aaa">CHAR(36) PK</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">name</td>
+                        <td style="color:#aaa">VARCHAR(100) UNIQUE</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">is_system</td>
+                        <td style="color:#aaa">BOOLEAN</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">display_order</td>
+                        <td style="color:#aaa">INT</td>
+                    </tr>
+                </table>
+                <div>
+                    <div style="color:#a5d6a7;font-size:11px;margin-bottom:4px">category_rules (child table)</div>
+                    <table style="width:100%;border-collapse:collapse">
+                        <tr>
+                            <td style="color:#fff176;padding:1px 6px">id</td>
+                            <td style="color:#aaa">CHAR(36) PK</td>
+                        </tr>
+                        <tr>
+                            <td style="color:#fff176;padding:1px 6px">category_id</td>
+                            <td style="color:#aaa">CHAR(36) FK</td>
+                        </tr>
+                        <tr>
+                            <td style="color:#fff176;padding:1px 6px">match_type</td>
+                            <td style="color:#aaa">SENDER|MERCHANT|KEYWORD</td>
+                        </tr>
+                        <tr>
+                            <td style="color:#fff176;padding:1px 6px">pattern</td>
+                            <td style="color:#aaa">VARCHAR(255)</td>
+                        </tr>
+                        <tr>
+                            <td style="color:#fff176;padding:1px 6px">sub_category</td>
+                            <td style="color:#aaa">VARCHAR(100) NULL</td>
+                        </tr>
+                        <tr>
+                            <td style="color:#fff176;padding:1px 6px">priority</td>
+                            <td style="color:#aaa">INT DEFAULT 100</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
 
-  </div>
+        <div style="background:#1e2a1a;border:1px solid #3a5a2d;border-radius:6px;padding:12px">
+            <div style="color:#aed581;font-weight:bold;font-size:13px;margin-bottom:8px">transactions <span
+                    style="color:#aaa;font-weight:normal;font-size:11px">(main table)</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <table style="width:100%;border-collapse:collapse">
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">id</td>
+                        <td style="color:#aaa">CHAR(36) PK</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">message_id</td>
+                        <td style="color:#aaa">VARCHAR(512) UNIQUE</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">email_source_id</td>
+                        <td style="color:#aaa">CHAR(36) FK</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">amount</td>
+                        <td style="color:#aaa">DECIMAL(15,2)</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">currency</td>
+                        <td style="color:#aaa">CHAR(3) DEFAULT 'INR'</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">type</td>
+                        <td style="color:#aaa">ENUM(DEBIT, CREDIT)</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">account_type</td>
+                        <td style="color:#aaa">ENUM(BANK, CREDIT_CARD, WALLET)</td>
+                    </tr>
+                </table>
+                <table style="width:100%;border-collapse:collapse">
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">merchant</td>
+                        <td style="color:#aaa">VARCHAR(255) NULL</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">description</td>
+                        <td style="color:#aaa">TEXT</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">transacted_at</td>
+                        <td style="color:#aaa">DATETIME — indexed</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">category_id</td>
+                        <td style="color:#aaa">CHAR(36) FK NULL</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">sub_category</td>
+                        <td style="color:#aaa">VARCHAR(100) NULL</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">raw_email_subject</td>
+                        <td style="color:#aaa">VARCHAR(500)</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#fff176;padding:1px 6px">created_at</td>
+                        <td style="color:#aaa">DATETIME</td>
+                    </tr>
+                </table>
+            </div>
+            <div style="margin-top:8px;color:#888;font-size:10px">
+                Indexes: transacted_at · category_id · email_source_id · (email_source_id, transacted_at)
+            </div>
+        </div>
+
+    </div>
 </div>

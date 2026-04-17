@@ -98,9 +98,17 @@ class SyncCommandTest {
         txRepo.add(sampleTransaction(dupMsg));  // pre-existing
 
         TransactionParser parser = new TransactionParser() {
-            public boolean canParse(String s) { return s.contains("bank.com"); }
-            public Optional<Transaction> parse(EmailMessage m) { return Optional.of(sampleTransaction(m)); }
-            public Set<String> getSenderAddresses() { return Set.of("alerts@bank.com"); }
+            public boolean canParse(String s) {
+                return s.contains("bank.com");
+            }
+
+            public Optional<Transaction> parse(EmailMessage m) {
+                return Optional.of(sampleTransaction(m));
+            }
+
+            public Set<String> getSenderAddresses() {
+                return Set.of("alerts@bank.com");
+            }
         };
         EmailProvider provider = stubProvider(newMsg, dupMsg);
 
@@ -128,12 +136,22 @@ class SyncCommandTest {
                 capturedSince.add(since);
                 return Stream.empty();
             }
-            public void close() {}
+
+            public void close() {
+            }
         };
         TransactionParser parser = new TransactionParser() {
-            public boolean canParse(String s) { return true; }
-            public Optional<Transaction> parse(EmailMessage m) { return Optional.empty(); }
-            public Set<String> getSenderAddresses() { return Set.of("alerts@bank.com"); }
+            public boolean canParse(String s) {
+                return true;
+            }
+
+            public Optional<Transaction> parse(EmailMessage m) {
+                return Optional.empty();
+            }
+
+            public Set<String> getSenderAddresses() {
+                return Set.of("alerts@bank.com");
+            }
         };
 
         SyncCommand cmd = new SyncCommand(sources, watermarks, txRepo, catRepo,
@@ -162,12 +180,22 @@ class SyncCommandTest {
                 capturedSince.add(since);
                 return Stream.empty();
             }
-            public void close() {}
+
+            public void close() {
+            }
         };
         TransactionParser parser = new TransactionParser() {
-            public boolean canParse(String s) { return true; }
-            public Optional<Transaction> parse(EmailMessage m) { return Optional.empty(); }
-            public Set<String> getSenderAddresses() { return Set.of("alerts@bank.com"); }
+            public boolean canParse(String s) {
+                return true;
+            }
+
+            public Optional<Transaction> parse(EmailMessage m) {
+                return Optional.empty();
+            }
+
+            public Set<String> getSenderAddresses() {
+                return Set.of("alerts@bank.com");
+            }
         };
 
         SyncCommand cmd = new SyncCommand(sources, watermarks, txRepo, catRepo,
@@ -205,9 +233,17 @@ class SyncCommandTest {
                 .build();
 
         TransactionParser parser = new TransactionParser() {
-            public boolean canParse(String s) { return s.contains("bank.com"); }
-            public Optional<Transaction> parse(EmailMessage m) { return Optional.of(tx); }
-            public Set<String> getSenderAddresses() { return Set.of("alerts@bank.com"); }
+            public boolean canParse(String s) {
+                return s.contains("bank.com");
+            }
+
+            public Optional<Transaction> parse(EmailMessage m) {
+                return Optional.of(tx);
+            }
+
+            public Set<String> getSenderAddresses() {
+                return Set.of("alerts@bank.com");
+            }
         };
 
         SyncCommand cmd = new SyncCommand(sources, watermarks, txRepo, catRepo,
@@ -252,17 +288,25 @@ class SyncCommandTest {
             public Stream<EmailMessage> fetchSince(Instant since, String sender) {
                 return Arrays.stream(messages);
             }
-            public void close() {}
+
+            public void close() {
+            }
         };
     }
 
     private TransactionParser stubParser(String senderEmail, EmailMessage msg, Transaction tx) {
         return new TransactionParser() {
-            public boolean canParse(String s) { return s.equalsIgnoreCase(senderEmail); }
+            public boolean canParse(String s) {
+                return s.equalsIgnoreCase(senderEmail);
+            }
+
             public Optional<Transaction> parse(EmailMessage m) {
                 return m.getMessageId().equals(msg.getMessageId()) ? Optional.of(tx) : Optional.empty();
             }
-            public Set<String> getSenderAddresses() { return Set.of(senderEmail); }
+
+            public Set<String> getSenderAddresses() {
+                return Set.of(senderEmail);
+            }
         };
     }
 

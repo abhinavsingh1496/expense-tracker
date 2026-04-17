@@ -32,7 +32,8 @@ public class CategoryEngine {
     }
 
     private Optional<Category> findMatch(Transaction transaction, CategoryRule.MatchType matchType) {
-        record CandidateRule(Category category, CategoryRule rule) {}
+        record CandidateRule(Category category, CategoryRule rule) {
+        }
 
         return categories.stream()
                 .flatMap(cat -> cat.getRules().stream()

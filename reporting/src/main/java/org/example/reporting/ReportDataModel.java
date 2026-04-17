@@ -27,4 +27,5 @@ public record ReportDataModel(
         Map<String, BigDecimal> investmentMonthly,    // "yyyy-MM" -> total from Investments category
         List<Transaction> transactions,
         Map<String, Map<String, BigDecimal>> categorySubBreakdown  // category -> subcategory -> total debit
-) {}
+) {
+}

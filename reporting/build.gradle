@@ -7,7 +7,7 @@ tasks.register('downloadECharts') {
     doLast {
         echartsFile.parentFile.mkdirs()
         new URL("https://cdn.jsdelivr.net/npm/echarts@${echartsVersion}/dist/echarts.min.js")
-            .withInputStream { is -> echartsFile.bytes = is.bytes }
+                .withInputStream { is -> echartsFile.bytes = is.bytes }
     }
 }
 

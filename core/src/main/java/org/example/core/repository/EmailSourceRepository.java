@@ -7,6 +7,8 @@ import java.util.Optional;
 
 public interface EmailSourceRepository {
     List<EmailSource> findAll();
+
     void save(EmailSource source);
+
     Optional<EmailSource> findByEmail(String emailAddress);
 }

@@ -27,6 +27,11 @@ public class PaytmParser implements TransactionParser {
     }
 
     @Override
+    public java.util.Set<String> getSenderAddresses() {
+        return KNOWN_SENDERS;
+    }
+
+    @Override
     public Optional<Transaction> parse(EmailMessage msg) {
         Matcher m = WALLET_PATTERN.matcher(msg.getSubject());
         if (!m.find()) return Optional.empty();
@@ -47,3 +52,4 @@ public class PaytmParser implements TransactionParser {
                 .build());
     }
 }
+

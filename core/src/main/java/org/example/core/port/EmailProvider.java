@@ -5,6 +5,7 @@ import org.example.core.domain.EmailMessage;
 import java.time.Instant;
 import java.util.stream.Stream;
 
+@FunctionalInterface
 public interface EmailProvider extends AutoCloseable {
     /**
      * Returns a lazy stream of messages received on or after {@code since}
@@ -13,5 +14,6 @@ public interface EmailProvider extends AutoCloseable {
     Stream<EmailMessage> fetchSince(Instant since, String senderEmail);
 
     @Override
-    void close() throws Exception;
+    default void close() throws Exception {
+    }
 }

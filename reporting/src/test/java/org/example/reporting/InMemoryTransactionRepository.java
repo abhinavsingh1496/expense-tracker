@@ -43,7 +43,9 @@ class InMemoryTransactionRepository implements TransactionRepository {
         return transactions.stream().anyMatch(t -> messageId.equals(t.getMessageId()));
     }
 
-    UUID getLastUpdatedCategoryId() { return lastUpdatedCategoryId; }
+    UUID getLastUpdatedCategoryId() {
+        return lastUpdatedCategoryId;
+    }
 
     @Override
     public void updateCategory(UUID id, UUID categoryId, String subCategory) {

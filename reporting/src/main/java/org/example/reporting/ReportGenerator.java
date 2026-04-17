@@ -14,7 +14,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.Collections;
 
 public class ReportGenerator {
 
@@ -27,7 +26,19 @@ public class ReportGenerator {
         this.transactionRepository = transactionRepository;
     }
 
-    /** Generates the report for the given date range and writes it to outputPath. */
+    private static String esc(String s) {
+        if (s == null) return ""; // deliberate empty-string fallback; callers should handle null explicitly
+        return s.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r")
+                .replace("\t", "\\t")
+                .replace("</script>", "<\\/script>");
+    }
+
+    /**
+     * Generates the report for the given date range and writes it to outputPath.
+     */
     public Path generate(Instant from, Instant to, Path outputPath) throws IOException {
         List<Transaction> transactions = transactionRepository.findByDateRange(from, to, TransactionFilter.all());
         ReportDataModel model = buildDataModel(transactions, from, to);
@@ -35,7 +46,9 @@ public class ReportGenerator {
         return outputPath;
     }
 
-    /** Package-visible for testing. */
+    /**
+     * Package-visible for testing.
+     */
     ReportDataModel buildDataModel(List<Transaction> txns, Instant from, Instant to) {
         BigDecimal totalDebit = BigDecimal.ZERO;
         BigDecimal totalCredit = BigDecimal.ZERO;
@@ -129,7 +142,9 @@ public class ReportGenerator {
         );
     }
 
-    /** Package-visible for testing. */
+    /**
+     * Package-visible for testing.
+     */
     String buildHtml(ReportDataModel model) throws IOException {
         String echartsJs = loadECharts();
         String reportJson = buildJson(model);
@@ -435,15 +450,5 @@ public class ReportGenerator {
 
         sb.append("}");
         return sb.toString();
-    }
-
-    private static String esc(String s) {
-        if (s == null) return ""; // deliberate empty-string fallback; callers should handle null explicitly
-        return s.replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r")
-                .replace("\t", "\\t")
-                .replace("</script>", "<\\/script>");
     }
 }

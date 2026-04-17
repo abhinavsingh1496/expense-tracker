@@ -8,7 +8,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ReportCommandTest {
 
@@ -56,7 +57,8 @@ class ReportCommandTest {
         InMemoryTransactionRepository repo = new InMemoryTransactionRepository();
         Path output = tempDir.resolve("report.html");
 
-        ReportCommand cmd = new ReportCommand(repo, p -> {});
+        ReportCommand cmd = new ReportCommand(repo, p -> {
+        });
         cmd.setOutput(output.toString());
 
         int exitCode = cmd.call();

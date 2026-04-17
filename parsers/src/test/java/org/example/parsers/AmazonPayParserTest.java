@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AmazonPayParserTest {
 
-    private AmazonPayParser parser;
     private static final EmailSource AMAZON_SOURCE = new EmailSource(
             EmailSource.Provider.GMAIL, "me@gmail.com", "Test");
+    private AmazonPayParser parser;
 
     @BeforeEach
     void setUp() {

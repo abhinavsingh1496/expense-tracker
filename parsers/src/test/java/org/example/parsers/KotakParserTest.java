@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class KotakParserTest {
 
-    private KotakParser parser;
     private static final EmailSource KOTAK_SOURCE = new EmailSource(
             EmailSource.Provider.GMAIL, "me@gmail.com", "Test");
+    private KotakParser parser;
 
     @BeforeEach
     void setUp() {

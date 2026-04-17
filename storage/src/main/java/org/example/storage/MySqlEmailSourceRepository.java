@@ -36,8 +36,8 @@ public class MySqlEmailSourceRepository implements EmailSourceRepository {
     @Override
     public void save(EmailSource source) {
         String sql = "INSERT INTO email_sources (id, provider, email_address, display_name, config_json) " +
-                     "VALUES (?, ?, ?, ?, ?) " +
-                     "ON DUPLICATE KEY UPDATE provider = VALUES(provider), display_name = VALUES(display_name), config_json = VALUES(config_json)";
+                "VALUES (?, ?, ?, ?, ?) " +
+                "ON DUPLICATE KEY UPDATE provider = VALUES(provider), display_name = VALUES(display_name), config_json = VALUES(config_json)";
         try (Connection c = ds.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, source.getId().toString());

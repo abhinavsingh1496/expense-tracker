@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ParserRegistryTest {
 
-    private ParserRegistry registry;
     private static final EmailSource SOURCE = new EmailSource(
             EmailSource.Provider.GMAIL, "me@gmail.com", "Test");
+    private ParserRegistry registry;
 
     @BeforeEach
     void setUp() {

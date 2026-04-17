@@ -21,37 +21,47 @@ import java.util.concurrent.Callable;
 public class ListCommand implements Callable<Integer> {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneOffset.UTC);
-
+    private final TransactionRepository transactionRepository;
     @Option(names = {"--from"}, description = "Start date (yyyy-MM-dd), default: start of current month")
     private String from;
-
     @Option(names = {"--to"}, description = "End date (yyyy-MM-dd), default: now")
     private String to;
-
     @Option(names = {"--category"}, description = "Filter by category ID")
     private String categoryId;
-
     @Option(names = {"--type"}, description = "Filter by type: DEBIT or CREDIT")
     private Transaction.Type type;
-
     @Option(names = {"--account-type"}, description = "Filter by account type: BANK, CREDIT_CARD, WALLET")
     private Transaction.AccountType accountType;
-
     @Option(names = {"--csv"}, description = "Output as CSV")
     private boolean csv;
-
-    private final TransactionRepository transactionRepository;
 
     public ListCommand(TransactionRepository transactionRepository) {
         this.transactionRepository = transactionRepository;
     }
 
-    void setCsv(boolean csv) { this.csv = csv; }
-    void setFrom(String from) { this.from = from; }
-    void setTo(String to) { this.to = to; }
-    void setCategoryId(String categoryId) { this.categoryId = categoryId; }
-    void setType(Transaction.Type type) { this.type = type; }
-    void setAccountType(Transaction.AccountType accountType) { this.accountType = accountType; }
+    void setCsv(boolean csv) {
+        this.csv = csv;
+    }
+
+    void setFrom(String from) {
+        this.from = from;
+    }
+
+    void setTo(String to) {
+        this.to = to;
+    }
+
+    void setCategoryId(String categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    void setType(Transaction.Type type) {
+        this.type = type;
+    }
+
+    void setAccountType(Transaction.AccountType accountType) {
+        this.accountType = accountType;
+    }
 
     @Override
     public Integer call() {

@@ -21,9 +21,17 @@ public class SyncWatermark {
         this(null, sourceId, lastSyncedAt);
     }
 
-    public UUID getId() { return id; }
-    public UUID getSourceId() { return sourceId; }
-    public Instant getLastSyncedAt() { return lastSyncedAt; }
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getSourceId() {
+        return sourceId;
+    }
+
+    public Instant getLastSyncedAt() {
+        return lastSyncedAt;
+    }
 
     public void setLastSyncedAt(Instant lastSyncedAt) {
         if (lastSyncedAt == null) throw new IllegalArgumentException("lastSyncedAt is required");

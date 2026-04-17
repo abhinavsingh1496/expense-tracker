@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HdfcParserTest {
 
-    private HdfcParser parser;
     private static final EmailSource HDFC_SOURCE = new EmailSource(
             EmailSource.Provider.GMAIL, "me@gmail.com", "Test");
+    private HdfcParser parser;
 
     @BeforeEach
     void setUp() {

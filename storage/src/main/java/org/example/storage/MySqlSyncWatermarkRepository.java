@@ -37,8 +37,8 @@ public class MySqlSyncWatermarkRepository implements SyncWatermarkRepository {
     @Override
     public void save(SyncWatermark watermark) {
         String sql = "INSERT INTO sync_watermarks (id, source_id, last_synced_at) " +
-                     "VALUES (?, ?, ?) " +
-                     "ON DUPLICATE KEY UPDATE last_synced_at = VALUES(last_synced_at)";
+                "VALUES (?, ?, ?) " +
+                "ON DUPLICATE KEY UPDATE last_synced_at = VALUES(last_synced_at)";
         try (Connection c = ds.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, watermark.getId().toString());

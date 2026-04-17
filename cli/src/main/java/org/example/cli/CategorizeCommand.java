@@ -19,36 +19,35 @@ import java.util.concurrent.Callable;
         description = "Categorize transactions manually")
 public class CategorizeCommand implements Callable<Integer> {
 
-    @Option(names = "--interactive",
-            description = "Fuzzy-search transactions by merchant/amount/date and update category interactively")
-    private boolean interactive;
-
-    @Option(names = "--id", description = "Transaction UUID to categorize")
-    private String id;
-
-    @Option(names = "--category", description = "Category name to assign")
-    private String category;
-
-    @Option(names = {"--sub-category", "--subcategory"}, description = "Subcategory to assign")
-    private String subCategory;
-
     private static final java.time.format.DateTimeFormatter DATE_FMT =
             java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(java.time.ZoneOffset.UTC);
-
     private final TransactionRepository transactionRepository;
     private final CategoryRepository categoryRepository;
     private final Scanner scanner;
+    @Option(names = "--interactive",
+            description = "Fuzzy-search transactions by merchant/amount/date and update category interactively")
+    private boolean interactive;
+    @Option(names = "--id", description = "Transaction UUID to categorize")
+    private String id;
+    @Option(names = "--category", description = "Category name to assign")
+    private String category;
+    @Option(names = {"--sub-category", "--subcategory"}, description = "Subcategory to assign")
+    private String subCategory;
 
-    /** Production constructor. */
+    /**
+     * Production constructor.
+     */
     public CategorizeCommand(TransactionRepository transactionRepository,
-                              CategoryRepository categoryRepository,
-                              Scanner scanner) {
+                             CategoryRepository categoryRepository,
+                             Scanner scanner) {
         this.transactionRepository = transactionRepository;
         this.categoryRepository = categoryRepository;
         this.scanner = scanner;
     }
 
-    /** Test constructor — also sets the interactive flag directly. */
+    /**
+     * Test constructor — also sets the interactive flag directly.
+     */
     CategorizeCommand(TransactionRepository transactionRepository,
                       CategoryRepository categoryRepository,
                       Scanner scanner,
@@ -57,10 +56,20 @@ public class CategorizeCommand implements Callable<Integer> {
         this.interactive = interactive;
     }
 
-    /** Package-visible setters for unit testing the --id path. */
-    void setId(String id) { this.id = id; }
-    void setCategory(String category) { this.category = category; }
-    void setSubCategory(String subCategory) { this.subCategory = subCategory; }
+    /**
+     * Package-visible setters for unit testing the --id path.
+     */
+    void setId(String id) {
+        this.id = id;
+    }
+
+    void setCategory(String category) {
+        this.category = category;
+    }
+
+    void setSubCategory(String subCategory) {
+        this.subCategory = subCategory;
+    }
 
     @Override
     public Integer call() {
@@ -166,7 +175,9 @@ public class CategorizeCommand implements Callable<Integer> {
         return 0;
     }
 
-    /** Package-visible for unit testing. */
+    /**
+     * Package-visible for unit testing.
+     */
     List<Transaction> fuzzySearch(List<Transaction> transactions, String query) {
         String q = query.toLowerCase();
         return transactions.stream()

@@ -31,12 +31,16 @@ public class AppConfig {
         this.props = props;
     }
 
-    /** Loads config from the default location: {@code ~/.expense-tracker/config.properties}. */
+    /**
+     * Loads config from the default location: {@code ~/.expense-tracker/config.properties}.
+     */
     public static AppConfig load() {
         return load(DEFAULT_CONFIG_PATH);
     }
 
-    /** Loads config from the given path. */
+    /**
+     * Loads config from the given path.
+     */
     public static AppConfig load(Path path) {
         Properties props = new Properties();
         if (Files.exists(path)) {
@@ -49,7 +53,9 @@ public class AppConfig {
         return new AppConfig(props);
     }
 
-    /** Returns the raw {@link Properties} for passing to {@code DataSourceFactory} etc. */
+    /**
+     * Returns the raw {@link Properties} for passing to {@code DataSourceFactory} etc.
+     */
     public Properties asProperties() {
         Properties copy = new Properties();
         copy.putAll(props);

@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PaytmParserTest {
 
-    private PaytmParser parser;
     private static final EmailSource PAYTM_SOURCE = new EmailSource(
             EmailSource.Provider.GMAIL, "me@gmail.com", "Test");
+    private PaytmParser parser;
 
     @BeforeEach
     void setUp() {

@@ -1,12 +1,17 @@
 package org.example.storage;
 
-import org.example.core.domain.*;
+import org.example.core.domain.Category;
+import org.example.core.domain.EmailSource;
+import org.example.core.domain.Transaction;
+import org.example.core.domain.TransactionFilter;
 import org.example.core.repository.TransactionRepository;
 
 import javax.sql.DataSource;
 import java.sql.*;
 import java.time.Instant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 public class MySqlTransactionRepository implements TransactionRepository {
 
@@ -67,11 +72,11 @@ public class MySqlTransactionRepository implements TransactionRepository {
     public List<Transaction> findByDateRange(Instant from, Instant to, TransactionFilter filter) {
         StringBuilder sql = new StringBuilder(
                 "SELECT t.id, t.message_id, t.email_source_id, t.amount, t.currency, t.type, t.account_type, " +
-                "t.merchant, t.description, t.transacted_at, t.sub_category, t.raw_email_subject, t.created_at, " +
-                "c.id AS cat_id, c.name AS cat_name, c.is_system " +
-                "FROM transactions t " +
-                "LEFT JOIN categories c ON t.category_id = c.id " +
-                "WHERE t.transacted_at >= ? AND t.transacted_at < ?");
+                        "t.merchant, t.description, t.transacted_at, t.sub_category, t.raw_email_subject, t.created_at, " +
+                        "c.id AS cat_id, c.name AS cat_name, c.is_system " +
+                        "FROM transactions t " +
+                        "LEFT JOIN categories c ON t.category_id = c.id " +
+                        "WHERE t.transacted_at >= ? AND t.transacted_at < ?");
 
         if (filter.type() != null) sql.append(" AND t.type = ?");
         if (filter.accountType() != null) sql.append(" AND t.account_type = ?");

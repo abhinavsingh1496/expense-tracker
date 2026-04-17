@@ -1,12 +1,17 @@
 # ReportGenerator + Categorize Interactive Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:
+> executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Set up a Gradle multi-module project, implement core domain models and repository interfaces, build a self-contained ECharts HTML ReportGenerator, and implement the `categorize --interactive` CLI command with fuzzy search.
+**Goal:** Set up a Gradle multi-module project, implement core domain models and repository interfaces, build a
+self-contained ECharts HTML ReportGenerator, and implement the `categorize --interactive` CLI command with fuzzy search.
 
-**Architecture:** Three Gradle modules — `core` (domain models + interfaces with zero external deps), `reporting` (HTML generation, depends on `core`), `cli` (Picocli commands, depends on `core` + `reporting`). Repository interfaces live in `core`; tests use in-memory stubs since the MySQL `storage` module is out of scope for these two tasks.
+**Architecture:** Three Gradle modules — `core` (domain models + interfaces with zero external deps), `reporting` (HTML
+generation, depends on `core`), `cli` (Picocli commands, depends on `core` + `reporting`). Repository interfaces live in
+`core`; tests use in-memory stubs since the MySQL `storage` module is out of scope for these two tasks.
 
-**Tech Stack:** Java 17, Gradle multi-module, Apache ECharts 5.4.3 (bundled inline via Gradle download task), Picocli 4.7.5, JUnit 5
+**Tech Stack:** Java 17, Gradle multi-module, Apache ECharts 5.4.3 (bundled inline via Gradle download task), Picocli
+4.7.5, JUnit 5
 
 **Beads issues:** `expense-tracker-6yt.1` (ReportGenerator) and `expense-tracker-l7r.7` (categorize --interactive)
 
@@ -63,6 +68,7 @@ expense-tracker/
 ### Task 1: Multi-module Gradle setup
 
 **Files:**
+
 - Modify: `settings.gradle`
 - Modify: `build.gradle`
 - Create: `core/build.gradle`
@@ -190,6 +196,7 @@ git commit -m "chore: set up multi-module Gradle project (core, reporting, cli)"
 ### Task 2: Core domain models
 
 **Files:**
+
 - Create: `core/src/main/java/org/example/core/model/TransactionType.java`
 - Create: `core/src/main/java/org/example/core/model/AccountType.java`
 - Create: `core/src/main/java/org/example/core/model/EmailSource.java`
@@ -201,6 +208,7 @@ git commit -m "chore: set up multi-module Gradle project (core, reporting, cli)"
 - [ ] **Step 1: Create TransactionType**
 
 `core/src/main/java/org/example/core/model/TransactionType.java`:
+
 ```java
 package org.example.core.model;
 
@@ -210,6 +218,7 @@ public enum TransactionType { DEBIT, CREDIT }
 - [ ] **Step 2: Create AccountType**
 
 `core/src/main/java/org/example/core/model/AccountType.java`:
+
 ```java
 package org.example.core.model;
 
@@ -219,6 +228,7 @@ public enum AccountType { BANK, CREDIT_CARD, WALLET }
 - [ ] **Step 3: Create EmailSource**
 
 `core/src/main/java/org/example/core/model/EmailSource.java`:
+
 ```java
 package org.example.core.model;
 
@@ -233,6 +243,7 @@ public record EmailSource(UUID id, Provider provider, String emailAddress, Strin
 - [ ] **Step 4: Create CategoryRule**
 
 `core/src/main/java/org/example/core/model/CategoryRule.java`:
+
 ```java
 package org.example.core.model;
 
@@ -247,6 +258,7 @@ public record CategoryRule(UUID id, UUID categoryId, MatchType matchType, String
 - [ ] **Step 5: Create Category**
 
 `core/src/main/java/org/example/core/model/Category.java`:
+
 ```java
 package org.example.core.model;
 
@@ -259,6 +271,7 @@ public record Category(UUID id, String name, boolean isSystem, int displayOrder,
 - [ ] **Step 6: Create Transaction**
 
 `core/src/main/java/org/example/core/model/Transaction.java`:
+
 ```java
 package org.example.core.model;
 
@@ -289,6 +302,7 @@ public record Transaction(
 - [ ] **Step 7: Create TransactionFilter**
 
 `core/src/main/java/org/example/core/model/TransactionFilter.java`:
+
 ```java
 package org.example.core.model;
 
@@ -320,12 +334,14 @@ git commit -m "feat(core): add domain model records (Transaction, Category, enum
 ### Task 3: Core repository interfaces
 
 **Files:**
+
 - Create: `core/src/main/java/org/example/core/repository/TransactionRepository.java`
 - Create: `core/src/main/java/org/example/core/repository/CategoryRepository.java`
 
 - [ ] **Step 1: Create TransactionRepository**
 
 `core/src/main/java/org/example/core/repository/TransactionRepository.java`:
+
 ```java
 package org.example.core.repository;
 
@@ -347,6 +363,7 @@ public interface TransactionRepository {
 - [ ] **Step 2: Create CategoryRepository**
 
 `core/src/main/java/org/example/core/repository/CategoryRepository.java`:
+
 ```java
 package org.example.core.repository;
 
@@ -384,6 +401,7 @@ git commit -m "feat(core): add TransactionRepository and CategoryRepository inte
 ### Task 4: ReportDataModel + ReportGenerator test infrastructure
 
 **Files:**
+
 - Create: `reporting/src/main/java/org/example/reporting/ReportDataModel.java`
 - Create: `reporting/src/test/java/org/example/reporting/InMemoryTransactionRepository.java`
 - Create: `reporting/src/test/java/org/example/reporting/TransactionFixtures.java`
@@ -392,6 +410,7 @@ git commit -m "feat(core): add TransactionRepository and CategoryRepository inte
 - [ ] **Step 1: Create ReportDataModel**
 
 `reporting/src/main/java/org/example/reporting/ReportDataModel.java`:
+
 ```java
 package org.example.reporting;
 
@@ -427,6 +446,7 @@ public record ReportDataModel(
 - [ ] **Step 2: Create InMemoryTransactionRepository (test helper)**
 
 `reporting/src/test/java/org/example/reporting/InMemoryTransactionRepository.java`:
+
 ```java
 package org.example.reporting;
 
@@ -479,6 +499,7 @@ class InMemoryTransactionRepository implements TransactionRepository {
 - [ ] **Step 3: Create TransactionFixtures (test helper)**
 
 `reporting/src/test/java/org/example/reporting/TransactionFixtures.java`:
+
 ```java
 package org.example.reporting;
 
@@ -527,6 +548,7 @@ class TransactionFixtures {
 - [ ] **Step 4: Write failing tests**
 
 `reporting/src/test/java/org/example/reporting/ReportGeneratorTest.java`:
+
 ```java
 package org.example.reporting;
 
@@ -650,11 +672,13 @@ Expected: `FAILED` — compilation error "cannot find symbol: class ReportGenera
 ### Task 5: Implement ReportGenerator
 
 **Files:**
+
 - Create: `reporting/src/main/java/org/example/reporting/ReportGenerator.java`
 
 - [ ] **Step 1: Create ReportGenerator**
 
 `reporting/src/main/java/org/example/reporting/ReportGenerator.java`:
+
 ```java
 package org.example.reporting;
 
@@ -911,6 +935,7 @@ git commit -m "feat(reporting): implement ReportGenerator with ECharts inline HT
 ### Task 6: CLI Picocli wiring + CategorizeCommand test infrastructure
 
 **Files:**
+
 - Create: `cli/src/main/java/org/example/cli/MainCommand.java`
 - Modify: `cli/src/main/java/org/example/cli/Main.java`
 - Create: `cli/src/test/java/org/example/cli/InMemoryTransactionRepository.java`
@@ -921,6 +946,7 @@ git commit -m "feat(reporting): implement ReportGenerator with ECharts inline HT
 - [ ] **Step 1: Create MainCommand**
 
 `cli/src/main/java/org/example/cli/MainCommand.java`:
+
 ```java
 package org.example.cli;
 
@@ -945,6 +971,7 @@ public class MainCommand implements Runnable {
 - [ ] **Step 2: Update Main.java**
 
 Replace `cli/src/main/java/org/example/cli/Main.java` contents:
+
 ```java
 package org.example.cli;
 
@@ -960,6 +987,7 @@ public class Main {
 - [ ] **Step 3: Create test InMemoryTransactionRepository**
 
 `cli/src/test/java/org/example/cli/InMemoryTransactionRepository.java`:
+
 ```java
 package org.example.cli;
 
@@ -1004,6 +1032,7 @@ class InMemoryTransactionRepository implements TransactionRepository {
 - [ ] **Step 4: Create test InMemoryCategoryRepository**
 
 `cli/src/test/java/org/example/cli/InMemoryCategoryRepository.java`:
+
 ```java
 package org.example.cli;
 
@@ -1031,6 +1060,7 @@ class InMemoryCategoryRepository implements CategoryRepository {
 - [ ] **Step 5: Create test TransactionFixtures**
 
 `cli/src/test/java/org/example/cli/TransactionFixtures.java`:
+
 ```java
 package org.example.cli;
 
@@ -1072,6 +1102,7 @@ class TransactionFixtures {
 - [ ] **Step 6: Write failing tests**
 
 `cli/src/test/java/org/example/cli/CategorizeCommandTest.java`:
+
 ```java
 package org.example.cli;
 
@@ -1211,11 +1242,13 @@ Expected: `FAILED` — compilation error (CategorizeCommand has wrong constructo
 ### Task 7: Implement CategorizeCommand
 
 **Files:**
+
 - Modify: `cli/src/main/java/org/example/cli/CategorizeCommand.java`
 
 - [ ] **Step 1: Replace CategorizeCommand stub with full implementation**
 
 Replace `cli/src/main/java/org/example/cli/CategorizeCommand.java`:
+
 ```java
 package org.example.cli;
 
@@ -1403,8 +1436,13 @@ git commit -m "feat(cli): implement CategorizeCommand with --interactive fuzzy s
 
 ## Self-Review Checklist
 
-- [x] **Spec coverage:** TransactionRepository interface matches spec exactly. ReportGenerator queries repo, builds data model, writes self-contained HTML with ECharts inline. Categorize --interactive does fuzzy search by merchant/amount/date and updates via TransactionRepository.updateCategory.
+- [x] **Spec coverage:** TransactionRepository interface matches spec exactly. ReportGenerator queries repo, builds data
+  model, writes self-contained HTML with ECharts inline. Categorize --interactive does fuzzy search by
+  merchant/amount/date and updates via TransactionRepository.updateCategory.
 - [x] **No placeholders:** Every step contains real Java code and real commands.
-- [x] **Type consistency:** `TransactionFilter.all()` used throughout. `ReportDataModel` record fields match what `buildDataModel` produces. `CategorizeCommand` test constructor matches the one used in tests.
-- [x] **ECharts:** Downloaded by Gradle `downloadECharts` task on first build; loaded from classpath at `/echarts.min.js` at runtime.
-- [x] **Picocli DI note:** `CategorizeCommand` has a public constructor taking repos + Scanner. Wiring to real DB repos is deferred to the `storage` module task. Tests bypass Picocli entirely and call `cmd.call()` directly.
+- [x] **Type consistency:** `TransactionFilter.all()` used throughout. `ReportDataModel` record fields match what
+  `buildDataModel` produces. `CategorizeCommand` test constructor matches the one used in tests.
+- [x] **ECharts:** Downloaded by Gradle `downloadECharts` task on first build; loaded from classpath at
+  `/echarts.min.js` at runtime.
+- [x] **Picocli DI note:** `CategorizeCommand` has a public constructor taking repos + Scanner. Wiring to real DB repos
+  is deferred to the `storage` module task. Tests bypass Picocli entirely and call `cmd.call()` directly.

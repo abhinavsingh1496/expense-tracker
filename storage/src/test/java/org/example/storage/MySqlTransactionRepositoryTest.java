@@ -1,6 +1,8 @@
 package org.example.storage;
 
-import org.example.core.domain.*;
+import org.example.core.domain.EmailSource;
+import org.example.core.domain.Transaction;
+import org.example.core.domain.TransactionFilter;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,11 +17,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class MySqlTransactionRepositoryTest {
 
-    private static DataSource ds;
-    private MySqlTransactionRepository repo;
-
     private static final EmailSource SOURCE = new EmailSource(
             UUID.randomUUID(), EmailSource.Provider.GMAIL, "me@gmail.com", "Test", null);
+    private static DataSource ds;
+    private MySqlTransactionRepository repo;
 
     @BeforeAll
     static void setUpSchema() throws Exception {

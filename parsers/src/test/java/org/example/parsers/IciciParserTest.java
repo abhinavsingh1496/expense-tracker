@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class IciciParserTest {
 
-    private IciciParser parser;
     private static final EmailSource ICICI_SOURCE = new EmailSource(
             EmailSource.Provider.GMAIL, "me@gmail.com", "Test");
+    private IciciParser parser;
 
     @BeforeEach
     void setUp() {

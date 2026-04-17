@@ -11,14 +11,14 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MySqlSyncWatermarkRepositoryTest {
 
-    private static DataSource ds;
     private static final EmailSource SOURCE = new EmailSource(
             UUID.randomUUID(), EmailSource.Provider.GMAIL, "sync@gmail.com", "Sync", null);
-
+    private static DataSource ds;
     private MySqlSyncWatermarkRepository repo;
 
     @BeforeAll

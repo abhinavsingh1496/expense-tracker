@@ -1,11 +1,11 @@
 package org.example.cli;
 
-import org.example.reporting.ReportGenerator;
 import org.example.core.repository.TransactionRepository;
+import org.example.reporting.ReportGenerator;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-import java.awt.Desktop;
+import java.awt.*;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,34 +23,58 @@ public class ReportCommand implements Callable<Integer> {
 
     private static final DateTimeFormatter DATE_FMT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd");
-
+    private final TransactionRepository transactionRepository;
+    private final Consumer<Path> browserOpener;
     @Option(names = "--from", description = "Start date (yyyy-MM-dd), defaults to 12 months ago")
     private String from;
-
     @Option(names = "--to", description = "End date (yyyy-MM-dd), defaults to today")
     private String to;
-
     @Option(names = "--output", description = "Output file path (defaults to a temp file)")
     private String output;
 
-    private final TransactionRepository transactionRepository;
-    private final Consumer<Path> browserOpener;
-
-    /** Production constructor — opens the browser via Desktop API. */
+    /**
+     * Production constructor — opens the browser via Desktop API.
+     */
     public ReportCommand(TransactionRepository transactionRepository) {
         this(transactionRepository, ReportCommand::openInBrowser);
     }
 
-    /** Test constructor — caller supplies the browser-open action. */
+    /**
+     * Test constructor — caller supplies the browser-open action.
+     */
     ReportCommand(TransactionRepository transactionRepository, Consumer<Path> browserOpener) {
         this.transactionRepository = transactionRepository;
         this.browserOpener = browserOpener;
     }
 
-    /** Package-visible setters for unit testing. */
-    void setFrom(String from) { this.from = from; }
-    void setTo(String to) { this.to = to; }
-    void setOutput(String output) { this.output = output; }
+    private static void openInBrowser(Path path) {
+        try {
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                Desktop.getDesktop().browse(path.toUri());
+            } else {
+                // Fallback: print URI so the user can open it manually
+                System.out.println("Open in browser: " + path.toUri());
+            }
+        } catch (IOException e) {
+            System.err.println("Could not open browser: " + e.getMessage());
+            System.out.println("Open in browser: " + path.toUri());
+        }
+    }
+
+    /**
+     * Package-visible setters for unit testing.
+     */
+    void setFrom(String from) {
+        this.from = from;
+    }
+
+    void setTo(String to) {
+        this.to = to;
+    }
+
+    void setOutput(String output) {
+        this.output = output;
+    }
 
     @Override
     public Integer call() {
@@ -91,20 +115,6 @@ public class ReportCommand implements Callable<Integer> {
         } catch (DateTimeParseException e) {
             System.err.println("Invalid date format (expected yyyy-MM-dd): " + value);
             return null;
-        }
-    }
-
-    private static void openInBrowser(Path path) {
-        try {
-            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-                Desktop.getDesktop().browse(path.toUri());
-            } else {
-                // Fallback: print URI so the user can open it manually
-                System.out.println("Open in browser: " + path.toUri());
-            }
-        } catch (IOException e) {
-            System.err.println("Could not open browser: " + e.getMessage());
-            System.out.println("Open in browser: " + path.toUri());
         }
     }
 }

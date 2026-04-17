@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AxisParserTest {
 
-    private AxisParser parser;
     private static final EmailSource AXIS_SOURCE = new EmailSource(
             EmailSource.Provider.GMAIL, "me@gmail.com", "Test");
+    private AxisParser parser;
 
     @BeforeEach
     void setUp() {

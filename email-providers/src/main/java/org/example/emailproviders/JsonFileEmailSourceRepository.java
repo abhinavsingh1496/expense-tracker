@@ -3,7 +3,8 @@ package org.example.emailproviders;
 import org.example.core.domain.EmailSource;
 import org.example.core.repository.EmailSourceRepository;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -106,7 +107,9 @@ public class JsonFileEmailSourceRepository implements EmailSourceRepository {
         return result;
     }
 
-    /** Splits a comma-separated list of JSON objects at the top level. */
+    /**
+     * Splits a comma-separated list of JSON objects at the top level.
+     */
     private List<String> splitObjects(String s) {
         List<String> parts = new ArrayList<>();
         int depth = 0;
@@ -119,7 +122,8 @@ public class JsonFileEmailSourceRepository implements EmailSourceRepository {
                 if (depth == 0) {
                     parts.add(s.substring(start, i + 1));
                     // skip comma and whitespace
-                    while (i + 1 < s.length() && (s.charAt(i + 1) == ',' || s.charAt(i + 1) == '\n' || s.charAt(i + 1) == ' ')) i++;
+                    while (i + 1 < s.length() && (s.charAt(i + 1) == ',' || s.charAt(i + 1) == '\n' || s.charAt(i + 1) == ' '))
+                        i++;
                     start = i + 1;
                 }
             }

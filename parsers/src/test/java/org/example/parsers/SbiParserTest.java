@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SbiParserTest {
 
-    private SbiParser parser;
     private static final EmailSource SBI_SOURCE = new EmailSource(
             EmailSource.Provider.GMAIL, "me@gmail.com", "Test");
+    private SbiParser parser;
 
     @BeforeEach
     void setUp() {

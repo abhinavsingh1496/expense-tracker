@@ -3,6 +3,7 @@
 This file provides instructions and context for AI coding agents working on this project.
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:ca08a54f -->
+
 ## Beads Issue Tracker
 
 This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
@@ -43,27 +44,101 @@ bd close <id>         # Complete work
 7. **Hand off** - Provide context for next session
 
 **CRITICAL RULES:**
+
 - Work is NOT complete until `git push` succeeds
 - NEVER stop before pushing - that leaves work stranded locally
 - NEVER say "ready to push when you are" - YOU must push
 - If push fails, resolve and retry until it succeeds
-<!-- END BEADS INTEGRATION -->
 
+<!-- END BEADS INTEGRATION -->
 
 ## Build & Test
 
-_Add your build and test commands here_
-
 ```bash
-# Example:
-# npm install
-# npm test
+./gradlew build          # Build all modules
+./gradlew test           # Run all tests
+./gradlew :core:test     # Run tests for a specific module
+./gradlew :cli:run       # Run the CLI
 ```
+
+Java 17. Multi-module Gradle project.
 
 ## Architecture Overview
 
-_Add a brief overview of your project architecture_
+Hexagonal architecture. `core` defines domain and ports; outer modules implement them.
+
+```
+email-providers/   → EmailProvider port impl (IMAP, Gmail OAuth)
+                         ↓ fetches EmailMessage
+parsers/           → TransactionParser port impls (per-bank email parsers)
+                         ↓ produces Transaction
+storage/           → Repository port impls (MySQL via JDBC + Flyway)
+reporting/         → ReportGenerator (reads transactions, produces ReportDataModel)
+cli/               → Entry point (Main.java), Picocli commands wired to above modules
+core/              → Domain model, port interfaces, repository interfaces (no deps)
+```
+
+### Module Details
+
+**`core/`** — zero external dependencies
+
+- `domain/`: `Transaction`, `Category`, `CategoryRule`, `EmailSource`, `EmailMessage`, `SyncWatermark`,
+  `TransactionFilter`
+- `port/`: `TransactionParser` (interface), `EmailProvider` (interface)
+- `repository/`: `TransactionRepository`, `CategoryRepository`, `ConfigRepository`, `EmailSourceRepository`,
+  `SyncWatermarkRepository` (interfaces)
+- `AppConfig`, `CategoryEngine`
+
+**`parsers/`** — implements `TransactionParser`
+
+- One parser per bank/wallet: HDFC, ICICI, SBI, Axis, Kotak, PhonePe, Paytm, AmazonPay
+- `ParserRegistry` — routes emails to the right parser
+
+**`email-providers/`** — implements `EmailProvider`
+
+- `ImapEmailProvider` — generic IMAP
+- `GmailOAuthProvider` — Gmail OAuth2
+- `JsonFileEmailSourceRepository` — file-backed `EmailSourceRepository`
+
+**`storage/`** — implements all repository interfaces against MySQL
+
+- `MySqlTransactionRepository`, `MySqlCategoryRepository`, `MySqlEmailSourceRepository`, `MySqlSyncWatermarkRepository`
+- `DataSourceFactory` — builds JDBC DataSource
+- Flyway migrations in `src/main/resources/db/migration/` (V1–V5)
+
+**`reporting/`** — pure read model
+
+- `ReportGenerator` reads from `TransactionRepository`, produces `ReportDataModel`
+
+**`cli/`** — Picocli wiring
+
+- Commands: `ListCommand`, `CategorizeCommand`, `ConfigCommand`, `ReportCommand`
+- `Unsupported*Repository` stubs used when a command doesn't need a given repo
+- `Main.java` — entry point
+
+### Data Flow
+
+```
+Gmail/IMAP → EmailProvider → EmailMessage → TransactionParser → Transaction → MySQL
+                                                                               ↓
+                                                                        ReportGenerator → ReportDataModel → CLI output
+```
+
+### DB Schema (Flyway migrations)
+
+- V1: `email_sources`
+- V2: `sync_watermarks`
+- V3: `categories` + `category_rules`
+- V4: `transactions`
+- V5: seed default India categories
 
 ## Conventions & Patterns
 
-_Add your project-specific conventions here_
+- **Ports in `core`**: New integrations (parsers, providers, repos) always start with an interface in `core/port/` or
+  `core/repository/`
+- **No framework in core**: `core` has no Spring, no JDBC — pure Java domain logic only
+- **Per-bank parsers**: Each bank/wallet gets its own `*Parser` class in `parsers/` implementing `TransactionParser`
+- **Unsupported stubs**: CLI commands that don't need a repo use `Unsupported*Repository` — throws
+  `UnsupportedOperationException` rather than passing null
+- **In-memory test doubles**: Tests use `InMemory*Repository` classes (in `src/test/`) — no mocking frameworks
+- **Package**: All classes under `org.example.<module>` (e.g., `org.example.parsers`, `org.example.storage`)

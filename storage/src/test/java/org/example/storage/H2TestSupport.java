@@ -9,7 +9,9 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/** Shared H2 test fixture: schema creation via Flyway and DataSource wiring. */
+/**
+ * Shared H2 test fixture: schema creation via Flyway and DataSource wiring.
+ */
 class H2TestSupport {
 
     static DataSource createDataSource(String dbName) {

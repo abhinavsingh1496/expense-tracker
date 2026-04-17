@@ -31,9 +31,18 @@ public class HdfcParser implements TransactionParser {
             Pattern.CASE_INSENSITIVE
     );
 
+    private static BigDecimal parseAmount(String raw) {
+        return new BigDecimal(raw.replace(",", ""));
+    }
+
     @Override
     public boolean canParse(String senderEmail) {
         return KNOWN_SENDERS.contains(senderEmail.toLowerCase());
+    }
+
+    @Override
+    public java.util.Set<String> getSenderAddresses() {
+        return KNOWN_SENDERS;
     }
 
     @Override
@@ -86,9 +95,5 @@ public class HdfcParser implements TransactionParser {
                 .transactedAt(msg.getReceivedAt())
                 .rawEmailSubject(subject)
                 .build());
-    }
-
-    private static BigDecimal parseAmount(String raw) {
-        return new BigDecimal(raw.replace(",", ""));
     }
 }

@@ -33,6 +33,11 @@ public class AxisParser implements TransactionParser {
     }
 
     @Override
+    public java.util.Set<String> getSenderAddresses() {
+        return KNOWN_SENDERS;
+    }
+
+    @Override
     public Optional<Transaction> parse(EmailMessage msg) {
         String subject = msg.getSubject();
 
@@ -81,3 +86,4 @@ public class AxisParser implements TransactionParser {
                 .build());
     }
 }
+

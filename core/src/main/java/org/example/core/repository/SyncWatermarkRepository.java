@@ -7,5 +7,6 @@ import java.util.UUID;
 
 public interface SyncWatermarkRepository {
     Optional<SyncWatermark> findBySourceId(UUID sourceId);
+
     void save(SyncWatermark watermark);
 }
