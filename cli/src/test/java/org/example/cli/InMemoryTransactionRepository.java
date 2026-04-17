@@ -22,6 +22,10 @@ class InMemoryTransactionRepository implements TransactionRepository {
         transactions.addAll(Arrays.asList(txns));
     }
 
+    List<Transaction> findAll() {
+        return new ArrayList<>(transactions);
+    }
+
     @Override
     public List<Transaction> findByDateRange(Instant from, Instant to, TransactionFilter filter) {
         return new ArrayList<>(transactions);
