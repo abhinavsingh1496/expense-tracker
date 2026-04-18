@@ -298,16 +298,56 @@ public class GmailOAuthProvider implements EmailProvider {
 
     private String extractBody(MessagePart part) {
         if (part == null) return "";
-        if ("text/plain".equalsIgnoreCase(part.getMimeType())) {
-            return decodeBase64(part.getBody() != null ? part.getBody().getData() : null);
+
+        String mimeType = part.getMimeType() != null ? part.getMimeType().toLowerCase() : "";
+
+        // Prefer plain text
+        if (mimeType.equals("text/plain")) {
+            String text = decodeBase64(part.getBody() != null ? part.getBody().getData() : null);
+            if (!text.isBlank()) return text;
         }
+
+        // Recurse into multipart children, collecting both plain and html candidates
         if (part.getParts() != null) {
+            String htmlFallback = "";
             for (MessagePart child : part.getParts()) {
-                String text = extractBody(child);
-                if (!text.isEmpty()) return text;
+                String childMime = child.getMimeType() != null ? child.getMimeType().toLowerCase() : "";
+                if (childMime.equals("text/plain")) {
+                    String text = decodeBase64(child.getBody() != null ? child.getBody().getData() : null);
+                    if (!text.isBlank()) return text;
+                } else if (childMime.equals("text/html") && htmlFallback.isEmpty()) {
+                    String html = decodeBase64(child.getBody() != null ? child.getBody().getData() : null);
+                    if (!html.isBlank()) htmlFallback = stripHtml(html);
+                } else {
+                    String nested = extractBody(child);
+                    if (!nested.isBlank()) return nested;
+                }
             }
+            if (!htmlFallback.isEmpty()) return htmlFallback;
         }
+
+        // Last resort: this part itself is HTML
+        if (mimeType.equals("text/html")) {
+            String html = decodeBase64(part.getBody() != null ? part.getBody().getData() : null);
+            if (!html.isBlank()) return stripHtml(html);
+        }
+
         return "";
+    }
+
+    /** Strips HTML tags and decodes common entities to plain text. */
+    private String stripHtml(String html) {
+        return html
+                .replaceAll("(?i)<br\\s*/?>", "\n")
+                .replaceAll("(?i)<p[^>]*>", "\n")
+                .replaceAll("<[^>]+>", " ")
+                .replace("&nbsp;", " ")
+                .replace("&amp;", "&")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&quot;", "\"")
+                .replaceAll("\\s{2,}", " ")
+                .trim();
     }
 
     private String decodeBase64(String data) {

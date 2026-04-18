@@ -93,21 +93,31 @@ public class ConfigCommand implements Runnable {
 
         @Override
         public Integer call() {
+            String configJson;
+
             if (provider == EmailSource.Provider.GMAIL) {
-                System.out.println("Gmail OAuth is not yet supported. Use --provider IMAP.");
-                return 1;
+                System.out.println("Gmail OAuth2 setup — you need a Google Cloud project with the Gmail API enabled.");
+                System.out.println("Create OAuth2 Desktop credentials at: https://console.cloud.google.com/apis/credentials");
+                System.out.print("Client ID: ");
+                String clientId = scanner.nextLine().trim();
+                System.out.print("Client Secret: ");
+                String clientSecret = scanner.nextLine().trim();
+                if (clientId.isEmpty() || clientSecret.isEmpty()) {
+                    System.err.println("Client ID and Client Secret are required.");
+                    return 1;
+                }
+                configJson = "{\"clientId\":\"" + clientId + "\",\"clientSecret\":\"" + clientSecret + "\"}";
+            } else {
+                // IMAP
+                if (host == null || host.isBlank()) {
+                    System.err.println("--host is required for IMAP sources.");
+                    return 1;
+                }
+                System.out.print("Password: ");
+                String password = scanner.nextLine().trim();
+                configJson = "{\"host\":\"" + host + "\",\"port\":" + port
+                        + ",\"username\":\"" + email + "\",\"password\":\"" + password + "\"}";
             }
-
-            if (host == null || host.isBlank()) {
-                System.err.println("--host is required for IMAP sources.");
-                return 1;
-            }
-
-            System.out.print("Password: ");
-            String password = scanner.nextLine().trim();
-
-            String configJson = "{\"host\":\"" + host + "\",\"port\":" + port
-                    + ",\"username\":\"" + email + "\",\"password\":\"" + password + "\"}";
 
             EmailSource source = new EmailSource(provider, email, displayName);
             source.setConfigJson(configJson);

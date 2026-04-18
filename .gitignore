@@ -39,6 +39,10 @@ bin/
 ### VS Code ###
 .vscode/
 
+### Claude Code ###
+.claude/settings.local.json
+.superpowers/
+
 ### Mac OS ###
 .DS_Store
 
